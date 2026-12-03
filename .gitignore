@@ -1,0 +1,23 @@
+# Private certificates & local runtime caches
+certs/
+*.key
+*.pem
+*.crt
+icon_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.zip
+
+# Personal local settings & uploaded icons
+settings.json
+settings.*.bak.json
+assets/uploads/
+
+# Compiled binaries & third-party hardware monitor binaries
+*.exe
+*.dll
+*.pdb
+osd/lhm/rel/
+osd/lhm/PawnIO_setup.exe
