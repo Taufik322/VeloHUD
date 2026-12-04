@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MSI Dash" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=2" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>MSI Pure Monitor</title>
+  <style>
+    /* Critical Pure OLED Boot / Offline / Error Shield — MUST load first before any external CSS/fonts (0 FOUC, 0 blink) */
+    html,
+    body {
+      background: #000000 !important;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    body:not(.dash-ready) .pager,
+    body:not(.dash-ready) .notch-ear {
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+    .pager,
+    .notch-ear {
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #dashBootOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: #000000;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      will-change: opacity, transform;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #dashBootOverlay.ready {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .dbo-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-top-color: #ffffff;
+      background: transparent;
+      animation: dboSpin 0.85s linear infinite;
+    }
+
+    #dashBootOverlay.is-err .dbo-dot {
+      width: 12px;
+      height: 12px;
+      border: none;
+      background: #ff3b4e;
+      animation: none;
+    }
+
+    @keyframes dboSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .dbo-title {
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .dbo-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.48);
+      max-width: 280px;
+      line-height: 1.45;
+    }
+
+    .dbo-btn {
+      display: none;
+      margin-top: 6px;
+      padding: 10px 28px;
+      border-radius: 999px;
+      border: none;
+      background: #ffffff;
+      color: #000000;
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    #dashBootOverlay.is-err .dbo-btn {
+      display: inline-block;
+    }
+  </style>
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=ip33" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" media="print" onload="this.media='all'"
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Audiowide&family=Barlow+Condensed:ital,wght@0,700;0,900;1,700;1,800;1,900&family=Bebas+Neue&family=Big+Shoulders+Display:wght@800;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,900;1,6..96,900&family=Exo+2:ital,wght@0,500;0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,800;1,800&family=Michroma&family=Montserrat:ital,wght@0,900;1,900&family=Orbitron:wght@800;900&family=Oswald:wght@700&family=Oxanium:wght@700;800&family=Playfair+Display:ital,wght@0,900;1,900&family=Space+Grotesk:wght@700&family=Syne:wght@800&family=Unbounded:wght@800;900&display=swap" />
+</head>
+
+<body>
+  <!-- PURE OLED BOOT / OFFLINE / ERROR FALLBACK OVERLAY (first element in body = 0 FOUC) -->
+  <div id="dashBootOverlay">
+    <div class="dbo-dot"></div>
+    <div class="dbo-title" id="dboTitle">CONNECTING</div>
+    <div class="dbo-sub" id="dboSub">Menghubungkan ke telemetry PC...</div>
+    <button type="button" class="dbo-btn" onclick="location.reload()">RETRY</button>
+  </div>
+
+  <!-- iPhone 16 Landscape Dynamic Island Ear Indicators (Landscape Only) -->
+  <div class="notch-ear ear-top" id="earTop">
+    <div class="ping-vbar">
+      <div class="ping-vfill" id="pingBarFill"></div>
+    </div>
+    <b class="ear-ms t-ok" id="pingVal">--</b>
+    <span class="ear-unit">ms</span>
+  </div>
+  <div class="notch-ear ear-bot" id="earBot">
+    <b class="ear-hh" id="clockHH">--</b>
+    <b class="ear-mm" id="clockMM">--</b>
+    <span class="ear-ss" id="clockSS">--</span>
+  </div>
+
+  <div class="pager" id="pager">
+    <div class="hud page mon-page" id="pageMonitor">
+      <div class="mon-pager" id="monPager">
+        <div class="mon-slide">
+          <main class="cockpit" id="monCockpit">
+            <!-- GPU -->
+            <section class="panel" id="gpuPanel" style="--accent: var(--red); order: 2;">
+              <div class="panel-head">
+                <span class="p-label">GPU</span>
+                <span class="p-sub" id="gpu1Name">Detecting...</span>
+              </div>
+
+              <div class="arc-layout">
+                <div class="arc-gauge" id="gpuArcBox">
+                  <svg viewBox="0 0 100 100">
+                    <circle class="arc-bg" cx="50" cy="50" r="42" stroke-dasharray="197.92 263.89"></circle>
+                    <circle class="arc-fg" id="gpu1Arc" cx="50" cy="50" r="42" stroke="var(--red)"
+                      stroke-dasharray="197.92 263.89" stroke-dashoffset="197.92"></circle>
+                  </svg>
+                  <div class="arc-center">
+                    <span class="hero-temp t-ok" id="gpu1Temp">--&deg;</span>
+                    <span class="arc-load" id="gpu1Usage">--%</span>
+                  </div>
+                </div>
+                <!-- FLAT GPU -->
+                <div class="tpl-flat">
+                  <div class="flat-hero"><span class="flat-temp t-ok" id="gpuFlatTemp">--&deg;</span><span
+                      class="flat-load" id="gpuFlatLoad">--%</span></div>
+                  <div class="seg-bar" id="gpuSegs"></div>
+                </div>
+                <!-- TACHO GPU -->
+                <div class="tpl-tacho">
+                  <svg class="tacho-svg" viewBox="0 0 200 175" id="gpuTachoSvg"></svg>
+                  <div class="tacho-lcd"><b class="t-ok" id="gpuTachoTemp">--&deg;</b><small
+                      id="gpuTachoLoad">--%</small>
+                  </div>
+                </div>
+                <!-- MINIMAL GPU -->
+                <div class="tpl-min">
+                  <div class="min-row"><span class="min-temp t-ok" id="gpuMinTemp">--&deg;</span><span class="min-pct"
+                      id="gpuMinLoad">--%</span></div>
+                  <div class="min-bar">
+                    <div class="min-fill" id="gpuMinBar" style="width:0%"></div>
+                  </div>
+                </div>
+                <!-- LIQUID GPU -->
+                <div class="tpl-liquid">
+                  <div class="liq-tank">
+                    <div class="liq-fill" id="gpuLiqFill">
+                      <div class="liq-wave"></div>
+                    </div>
+                    <div class="liq-txt"><b class="t-ok" id="gpuLiqTemp">--&deg;</b><small id="gpuLiqLoad">LOAD
+                        --%</small>
+                    </div>
+                  </div>
+                </div>
+                <!-- VU-METER GPU -->
+                <div class="tpl-vu">
+                  <div class="vu-col"><span class="vu-num t-ok" id="gpuVuTemp">--&deg;</span>
+                    <div class="vu-stack" id="gpuVuTempLeds"></div><span class="vu-lbl">TEMP</span>
+                  </div>
+                  <div class="vu-col"><span class="vu-num" style="color:var(--red)" id="gpuVuLoad">--%</span>
+                    <div class="vu-stack" id="gpuVuLoadLeds"></div><span class="vu-lbl">LOAD</span>
+                  </div>
+                </div>
+                <!-- AVIONICS GPU -->
+                <div class="tpl-aero">
+                  <div class="aero-reticle"><span class="aero-temp" id="gpuAeroTemp">--&deg;</span><span
+                      class="aero-load" id="gpuAeroLoad">--%</span></div>
+                  <div class="aero-throttle">
+                    <div class="aero-needle" id="gpuAeroNeedle"></div>
+                  </div>
+                </div>
+                <!-- DOT-MATRIX GPU -->
+                <div class="tpl-dots">
+                  <div class="dots-head"><span class="dots-temp t-ok" id="gpuDotTemp">--&deg;</span><span
+                      class="dots-load" id="gpuDotLoad">--%</span></div>
+                  <div class="dot-grid" id="gpuDotGrid"></div>
+                </div>
+                <!-- SPLIT-BAR GPU -->
+                <div class="tpl-split">
+                  <div class="sb-row">
+                    <div class="sb-top"><small>TEMP</small><b class="t-ok" id="gpuSbTemp">--&deg;</b></div>
+                    <div class="sb-track">
+                      <div class="sb-fill" id="gpuSbTempBar" style="width:0%;background:#34d399;"></div>
+                    </div>
+                  </div>
+                  <div class="sb-row">
+                    <div class="sb-top"><small>LOAD</small><b style="color:var(--red)" id="gpuSbLoad">--%</b></div>
+                    <div class="sb-track">
+                      <div class="sb-fill" id="gpuSbLoadBar" style="width:0%;background:var(--red);"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="kv-strip" id="gpuKvStrip">
+                  <div class="kv-pill" id="gpuCorePill"><span>Core</span><b id="gpu1Core">--</b></div>
+                  <div class="kv-pill" id="gpuVramPill"><span>VRAM</span><b id="gpu1Vram">--</b></div>
+                  <div class="kv-pill" id="gpuPowerPill"><span>Power</span><b id="gpu1Power">--</b></div>
+                  <div class="kv-pill" id="gpuMemClkPill" style="display:none;"><span>MemClk</span><b
+                      id="gpu1MemClk">--</b>
+                  </div>
+                  <div class="kv-pill" id="gpuFanPill" style="display:none;"><span>Fan</span><b id="gpu1Fan">--</b>
+                  </div>
+                </div>
+              </div>
+
+              <div class="graph-box" id="gpu1Spark"></div>
+            </section>
+
+            <!-- CPU -->
+            <section class="panel" id="cpuPanel" style="--accent: var(--cyan); order: 1;">
+              <div class="panel-head">
+                <span class="p-label">CPU</span>
+                <span class="p-sub" id="liveTag">LIVE</span>
+              </div>
+
+              <div class="arc-layout">
+                <div class="arc-gauge" id="cpuArcBox">
+                  <svg viewBox="0 0 100 100">
+                    <circle class="arc-bg" cx="50" cy="50" r="42" stroke-dasharray="197.92 263.89"></circle>
+                    <circle class="arc-fg" id="cpuArc" cx="50" cy="50" r="42" stroke="var(--cyan)"
+                      stroke-dasharray="197.92 263.89" stroke-dashoffset="197.92"></circle>
+                  </svg>
+                  <div class="arc-center">
+                    <span class="hero-temp t-ok" id="cpuTemp">--&deg;</span>
+                    <span class="arc-load" id="cpuUsage">--%</span>
+                  </div>
+                </div>
+                <!-- FLAT CPU -->
+                <div class="tpl-flat">
+                  <div class="flat-hero"><span class="flat-temp t-ok" id="cpuFlatTemp">--&deg;</span><span
+                      class="flat-load" id="cpuFlatLoad">--%</span></div>
+                  <div class="seg-bar" id="cpuSegs"></div>
+                </div>
+                <!-- TACHO CPU -->
+                <div class="tpl-tacho">
+                  <svg class="tacho-svg" viewBox="0 0 200 175" id="cpuTachoSvg"></svg>
+                  <div class="tacho-lcd"><b class="t-ok" id="cpuTachoTemp">--&deg;</b><small
+                      id="cpuTachoLoad">--%</small>
+                  </div>
+                </div>
+                <!-- MINIMAL CPU -->
+                <div class="tpl-min">
+                  <div class="min-row"><span class="min-temp t-ok" id="cpuMinTemp">--&deg;</span><span class="min-pct"
+                      id="cpuMinLoad">--%</span></div>
+                  <div class="min-bar">
+                    <div class="min-fill" id="cpuMinBar" style="width:0%"></div>
+                  </div>
+                </div>
+                <!-- LIQUID CPU -->
+                <div class="tpl-liquid">
+                  <div class="liq-tank">
+                    <div class="liq-fill" id="cpuLiqFill">
+                      <div class="liq-wave"></div>
+                    </div>
+                    <div class="liq-txt"><b class="t-ok" id="cpuLiqTemp">--&deg;</b><small id="cpuLiqLoad">LOAD
+                        --%</small>
+                    </div>
+                  </div>
+                </div>
+                <!-- VU-METER CPU -->
+                <div class="tpl-vu">
+                  <div class="vu-col"><span class="vu-num t-ok" id="cpuVuTemp">--&deg;</span>
+                    <div class="vu-stack" id="cpuVuTempLeds"></div><span class="vu-lbl">TEMP</span>
+                  </div>
+                  <div class="vu-col"><span class="vu-num" style="color:var(--cyan)" id="cpuVuLoad">--%</span>
+                    <div class="vu-stack" id="cpuVuLoadLeds"></div><span class="vu-lbl">LOAD</span>
+                  </div>
+                </div>
+                <!-- AVIONICS CPU -->
+                <div class="tpl-aero">
+                  <div class="aero-reticle"><span class="aero-temp" id="cpuAeroTemp">--&deg;</span><span
+                      class="aero-load" id="cpuAeroLoad">--%</span></div>
+                  <div class="aero-throttle">
+                    <div class="aero-needle" id="cpuAeroNeedle"></div>
+                  </div>
+                </div>
+                <!-- DOT-MATRIX CPU -->
+                <div class="tpl-dots">
+                  <div class="dots-head"><span class="dots-temp t-ok" id="cpuDotTemp">--&deg;</span><span
+                      class="dots-load" id="cpuDotLoad">--%</span></div>
+                  <div class="dot-grid" id="cpuDotGrid"></div>
+                </div>
+                <!-- SPLIT-BAR CPU -->
+                <div class="tpl-split">
+                  <div class="sb-row">
+                    <div class="sb-top"><small>TEMP</small><b class="t-ok" id="cpuSbTemp">--&deg;</b></div>
+                    <div class="sb-track">
+                      <div class="sb-fill" id="cpuSbTempBar" style="width:0%;background:#34d399;"></div>
+                    </div>
+                  </div>
+                  <div class="sb-row">
+                    <div class="sb-top"><small>LOAD</small><b style="color:var(--cyan)" id="cpuSbLoad">--%</b></div>
+                    <div class="sb-track">
+                      <div class="sb-fill" id="cpuSbLoadBar" style="width:0%;background:var(--cyan);"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="kv-strip" id="cpuKvStrip">
+                  <div class="kv-pill" id="cpuClockPill"><span>Clock</span><b id="cpuClock">--</b></div>
+                  <div class="kv-pill" id="cpuPowerPill"><span>Power</span><b id="cpuPower">--</b></div>
+                  <div class="kv-pill" id="ftPill" style="display:none;"><span>Frame</span><b id="ftVal">--</b></div>
+                </div>
+                <div id="cpuCoresStrip"
+                  style="display:none; width:100%; grid-template-columns:repeat(8,1fr); gap:3px; font-family:var(--mono); font-size:9px; text-align:center;">
+                </div>
+              </div>
+
+              <div class="graph-box" id="cpuSpark"></div>
+            </section>
+
+            <!-- RAM -->
+            <div class="panel" id="ramPanel" style="--accent: var(--purple); gap:4px;">
+              <div class="panel-head">
+                <span class="p-label">RAM</span>
+                <span class="p-sub" id="ramTotal"
+                  style="color:var(--purple); font-family:var(--mono); font-weight:800;">--
+                  GB</span>
+              </div>
+              <!-- Pie Mode -->
+              <div id="ramPieMode" class="ram-pie-mode">
+                <div id="ramPieDisc" class="ram-pie-disc"></div>
+                <div class="ram-pie-meta">
+                  <span class="ram-pie-pct" id="ramPiePct">--%</span>
+                  <span class="ram-pie-sub" id="ramPieUsed">Used: --</span>
+                  <span class="ram-pie-sub" id="ramPieFree">Free: --</span>
+                </div>
+              </div>
+              <!-- Arc Mode -->
+              <div id="ramArcMode" class="ram-arc-mode" style="display:none;">
+                <div class="arc-gauge ram-arc-gauge">
+                  <svg viewBox="0 0 100 100">
+                    <circle class="arc-bg" cx="50" cy="50" r="42" stroke-dasharray="197.92 263.89"></circle>
+                    <circle class="arc-fg" id="ramArc" cx="50" cy="50" r="42" stroke="var(--purple)"
+                      stroke-dasharray="197.92 263.89" stroke-dashoffset="197.92"></circle>
+                  </svg>
+                  <div class="arc-center">
+                    <span class="hero-temp" style="color:var(--purple);" id="ramArcPct">--%</span>
+                    <span class="arc-load" id="ramArcUsed">--G</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Chart Mode -->
+              <div id="ramChartMode" class="ram-chart-mode" style="display:none;">
+                <div class="net-line">
+                  <span class="ram-chart-pct" id="ramPct">--%</span>
+                  <span class="ram-chart-sub" id="ramUsedPill">-- / --</span>
+                </div>
+                <div class="graph-box" id="ramSpark"></div>
+              </div>
+            </div>
+
+            <div class="panel" id="netPanel" style="--accent: var(--green); gap:4px;">
+              <div class="panel-head">
+                <span class="p-label">Network</span>
+                <span class="p-sub" id="batVal"
+                  style="color:var(--green); font-family:var(--mono); font-weight:800;">--%</span>
+              </div>
+              <div class="net-line net-rates">
+                <span id="netDownWrap" style="color:var(--green)">&darr; <span id="netDown">--</span></span>
+                <span id="netUpWrap" style="color:var(--cyan)">&uarr; <span id="netUp">--</span></span>
+              </div>
+              <div class="graph-box" id="netSpark"></div>
+              <div id="extraSysStrip"
+                style="display:none; font-family:var(--mono); font-size:10px; color:var(--muted); justify-content:space-between; border-top:1px solid rgba(255,255,255,0.06); padding-top:3px;">
+                <span id="igpuTxt" style="display:none;">iGPU: --</span>
+                <span id="sysInfoTxt" style="display:none;">--</span>
+              </div>
+            </div>
+
+            <div class="panel" id="disk0Panel" style="--accent: var(--amber); display:none; gap:4px;">
+              <div class="panel-head">
+                <span class="p-label">SSD</span>
+                <span class="p-sub" id="d0Pct"
+                  style="color:var(--amber); font-family:var(--mono); font-weight:800;">0%</span>
+              </div>
+              <div class="net-line">
+                <span style="color:var(--amber)">W: <span id="d0Write">0.0</span> M/s</span>
+                <span style="color:var(--muted); font-size:12px;" id="d0Read">R: 0.0 M/s</span>
+              </div>
+              <div class="graph-box" id="disk0Spark"></div>
+            </div>
+
+            <div class="panel" id="disk1Panel" style="--accent: var(--cyan); display:none; gap:4px;">
+              <div class="panel-head">
+                <span class="p-label">HDD</span>
+                <span class="p-sub" id="d1Pct"
+                  style="color:var(--cyan); font-family:var(--mono); font-weight:800;">0%</span>
+              </div>
+              <div class="net-line">
+                <span style="color:var(--cyan)">W: <span id="d1Write">0.0</span> M/s</span>
+                <span style="color:var(--muted); font-size:12px;" id="d1Read">R: 0.0 M/s</span>
+              </div>
+              <div class="graph-box" id="disk1Spark"></div>
+            </div>
+
+            <!-- FAN CONTROL -->
+            <div class="panel" id="fanPanel" style="--accent: #34d399; gap:6px;">
+              <div class="panel-head">
+                <span class="p-label">Fan Mode</span>
+                <span class="p-sub" id="fanModeBadge"
+                  style="color:#00e5ff; font-family:var(--mono); font-weight:800;">BALANCED</span>
+              </div>
+              <div class="fan-grid">
+                <button type="button" class="fan-tile" id="fanSilentBtn" onclick="setFanMode('silent')">
+                  <svg class="fan-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+                    <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+                    <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+                  </svg>
+                  <span class="mode-lbl"><span class="lbl-full">SILENT</span><span class="lbl-short">SIL</span></span>
+                </button>
+                <button type="button" class="fan-tile active-bal" id="fanBalBtn" onclick="setFanMode('balanced')">
+                  <svg class="fan-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M10.83 16.38a6.08 6.08 0 0 1-8.62-7l5.41 1.45a6.08 6.08 0 0 1 7-8.62l-1.45 5.41a6.08 6.08 0 0 1 8.62 7l-5.41-1.45a6.08 6.08 0 0 1-7 8.62l1.45-5.41Z"
+                      fill="currentColor" fill-opacity="0.16" />
+                    <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span class="mode-lbl"><span class="lbl-full">BALANCED</span><span class="lbl-short">BAL</span></span>
+                </button>
+                <button type="button" class="fan-tile" id="fanTurboBtn" onclick="setFanMode('turbo')">
+                  <svg class="fan-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"
+                      fill="currentColor" fill-opacity="0.18" />
+                  </svg>
+                  <span class="mode-lbl"><span class="lbl-full">TURBO</span><span class="lbl-short">TRB</span></span>
+                </button>
+              </div>
+            </div>
+            <!-- POWER PLAN CONTROL (WINDOWS) -->
+            <div class="panel" id="powerPanel" style="--accent: #ffb300; gap:6px;">
+              <div class="panel-head">
+                <span class="p-label">Power Plan</span>
+                <span class="p-sub" id="powerBadge"
+                  style="color:#ffb300; font-family:var(--mono); font-weight:800;">ULTIMATE</span>
+              </div>
+              <div class="fan-grid">
+                <button type="button" class="fan-tile" id="pwrMinBtn" onclick="setPowerPlan('minimal')">
+                  <svg class="fan-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"
+                      fill="currentColor" fill-opacity="0.16" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                  </svg>
+                  <span class="mode-lbl"><span class="lbl-full">MINIMAL</span><span class="lbl-short">MIN</span></span>
+                </button>
+                <button type="button" class="fan-tile" id="pwrBalBtn" onclick="setPowerPlan('balanced')">
+                  <svg class="fan-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 14l4-4" />
+                    <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                    <circle cx="12" cy="14" r="1.8" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span class="mode-lbl"><span class="lbl-full">BALANCED</span><span class="lbl-short">BAL</span></span>
+                </button>
+                <button type="button" class="fan-tile active-ult" id="pwrUltBtn" onclick="setPowerPlan('ultimate')">
+                  <svg class="fan-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fill-opacity="0.2" />
+                  </svg>
+                  <span class="mode-lbl"><span class="lbl-full">ULTIMATE</span><span class="lbl-short">ULT</span></span>
+                </button>
+              </div>
+            </div>
+            <!-- DEDICATED FPS CARD (Can float On Top of any card!) -->
+            <div class="panel fps-panel" id="fpsPanel" style="--accent: #34d399; display:none;">
+              <div class="panel-head">
+                <span class="p-label">FPS</span>
+                <span class="p-sub" id="fpsApp">IDLE</span>
+              </div>
+              <div class="fps-body">
+                <b class="fps-num" id="fpsVal">--</b>
+                <span class="fps-meta" id="fpsFt">-- ms</span>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <!-- HORIZONTAL PAGE 2: CONTROL CENTER v5 (PURE OLED STUDIO COMMAND DECK) -->
+        <div class="mon-slide">
+          <main class="cc-v5" id="ctrlCockpit">
+            <!-- ZONE 1 TOP: MEDIA TRANSPORT STAGE -->
+            <section class="cc5-media" id="ctrlMediaPanel">
+              <div class="cc5-top-meta">
+                <span class="cc5-tag">MEDIA</span>
+                <span class="cc5-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="cc5-transport">
+                <button type="button" class="cc5-mbtn" onclick="sendMedia('prev')" title="Previous"
+                  aria-label="Previous">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 6h2.2v12H6zm3.8 6l8.2 6V6z" />
+                  </svg>
+                </button>
+                <button type="button" class="cc5-play" onclick="sendMedia('play')" title="Play / Pause"
+                  aria-label="Play Pause">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.5v13l11-6.5z" />
+                  </svg>
+                </button>
+                <button type="button" class="cc5-mbtn" onclick="sendMedia('next')" title="Next" aria-label="Next">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 18l8.2-6L6 6v12zm9.8-12v12H18V6h-2.2z" />
+                  </svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ZONE 1 BOTTOM: STANDALONE SYSTEM SQUIRCLE DOCK (2 ROWS IN 5x4 / 6x3) -->
+            <section class="cc5-sys" id="ctrlSysPanel">
+              <button type="button" class="cc5-key" onclick="sendSysAct('lock')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <span>LOCK</span>
+              </button>
+              <button type="button" class="cc5-key" id="ctrlDispBtn" onclick="sendSysAct('screen_off')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+                <span id="ctrlDispLbl">DISP</span>
+              </button>
+              <button type="button" class="cc5-key" id="ctrlNightBtn" onclick="toggleNightLight()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <span id="ctrlNightLbl">NIGHT</span>
+              </button>
+              <button type="button" class="cc5-key" id="ctrlProjBtn" onclick="openProjectMenu()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="2" y="4" width="13" height="10" rx="1.8" />
+                  <rect x="9" y="10" width="13" height="10" rx="1.8" />
+                </svg>
+                <span>PROJ</span>
+              </button>
+              <button type="button" class="cc5-key" id="ctrlMicBtn" onclick="toggleMicMute()">
+                <svg id="ctrlMicSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="23" />
+                  <line x1="8" y1="23" x2="16" y2="23" />
+                </svg>
+                <span id="ctrlMicLbl">MIC</span>
+              </button>
+              <button type="button" class="cc5-key" onclick="sendSysAct('snip')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span>SNIP</span>
+              </button>
+              <button type="button" class="cc5-key cc5-key-sleep" onclick="sendSysAct('sleep')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                  <line x1="12" y1="2" x2="12" y2="12" />
+                </svg>
+                <span>SLEEP</span>
+              </button>
+            </section>
+
+            <!-- ZONE 2: VERTICAL 4-STEP KEYBOARD BACKLIGHT LADDER -->
+            <section class="cc5-kbd" id="ctrlKbdPanel">
+              <div class="cc5-top-meta">
+                <span class="cc5-tag">KBD</span>
+                <b class="cc5-val" id="ctrlKbdBadge">LOW</b>
+              </div>
+              <div class="cc5-ladder" id="ctrlKbdBtns">
+                <button type="button" class="ctrl-tile cc5-step" data-kbd="3" onclick="setKbdBl(3)">
+                  <span class="cc5-step-lbl">MAX</span>
+                  <span class="kbd-pips"><i class="lit"></i><i class="lit"></i><i class="lit"></i></span>
+                </button>
+                <button type="button" class="ctrl-tile cc5-step" data-kbd="2" onclick="setKbdBl(2)">
+                  <span class="cc5-step-lbl">MED</span>
+                  <span class="kbd-pips"><i class="lit"></i><i class="lit"></i><i></i></span>
+                </button>
+                <button type="button" class="ctrl-tile cc5-step active-kbd" data-kbd="1" onclick="setKbdBl(1)">
+                  <span class="cc5-step-lbl">LOW</span>
+                  <span class="kbd-pips"><i class="lit"></i><i></i><i></i></span>
+                </button>
+                <button type="button" class="ctrl-tile cc5-step" data-kbd="0" onclick="setKbdBl(0)">
+                  <span class="cc5-step-lbl">OFF</span>
+                  <span class="kbd-pips"><i></i><i></i><i></i></span>
+                </button>
+              </div>
+            </section>
+
+            <!-- ZONE 3A: FULL-HEIGHT BRIGHTNESS PILLAR -->
+            <section class="cc5-pillar-col" id="ctrlBrightPanel">
+              <div class="mon-sel-bar" id="brightMonSel" style="display:none;"></div>
+              <div class="cc5-pillar" id="ctrlBrightTrack">
+                <div class="cc5-pillar-fill" id="ctrlBrightFill" style="--pct:50%;"></div>
+                <div class="cc5-pillar-head">
+                  <b class="cc5-pillar-num" id="ctrlBrightBig">50%</b>
+                  <span class="cc5-pillar-sub">LUM</span>
+                </div>
+                <button type="button" class="cc5-pillar-btn"
+                  onclick="event.stopPropagation(); setBrightness(curBrightVal > 45 ? 15 : 85)"
+                  ontouchstart="event.stopPropagation()" title="Toggle Dim / Bright" aria-label="Toggle Brightness">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path
+                      d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                  </svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ZONE 3B: FULL-HEIGHT VOLUME PILLAR (TAP FOR APP MIXER, BOTTOM CIRCLE = MUTE) -->
+            <section class="cc5-pillar-col" id="ctrlVolPanel">
+              <div class="cc5-pillar" id="ctrlVolTrack">
+                <div class="cc5-pillar-fill" id="ctrlVolFill" style="--pct:50%;"></div>
+                <div class="cc5-pillar-head">
+                  <b class="cc5-pillar-num" id="ctrlVolBig">50%</b>
+                  <span class="cc5-pillar-sub">MIXER</span>
+                </div>
+                <button type="button" class="cc5-pillar-btn" id="ctrlMuteBtn"
+                  onclick="event.stopPropagation(); toggleMute()" ontouchstart="event.stopPropagation()"
+                  title="Mute / Unmute" aria-label="Mute">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                  </svg>
+                </button>
+              </div>
+            </section>
+          </main>
+        </div>
+
+        <!-- SLIDE 3: NATIVE-STYLE IPHONE PRO CAMERA -->
+        <div class="mon-slide">
+          <section class="cam-slide-wrap" id="dashCamWrap">
+            <div class="cam-stage" id="dashCamStage">
+              <video id="dashCamVideo" autoplay playsinline muted></video>
+              <canvas id="dashCamCanvas" style="display:none;"></canvas>
+
+              <!-- Rule-of-thirds viewfinder grid -->
+              <div class="cam-grid-lines" id="dashCamGrid" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+
+              <!-- Idle viewfinder placeholder -->
+              <div class="cam-idle-hint" id="dashCamIdleHint">
+                <div class="cam-idle-lens">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                </div>
+                <b>iPhone Webcam</b>
+                <span>Tap shutter untuk mulai streaming ke PC</span>
+              </div>
+
+              <!-- Top minimal HUD bar -->
+              <div class="cam-top-overlay" id="dashCamTopBar">
+                <div class="cam-pill" id="dashCamPill">
+                  <span class="cam-dot" id="dashCamDot"></span>
+                  <span id="dashCamStat">STANDBY</span>
+                </div>
+                <div class="cam-top-actions">
+                  <button type="button" class="cam-chip" id="dashCamCfgBtn" title="Camera Quality">720p &middot;
+                    30</button>
+                  <button type="button" class="cam-ico-sm" id="dashCamGridBtn" title="Toggle Grid" aria-label="Grid">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+                    </svg>
+                  </button>
+                  <button type="button" class="cam-ico-sm" id="dashCamFitBtn" title="Fill / Fit"
+                    aria-label="Aspect Fit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                    </svg>
+                  </button>
+                  <button type="button" class="cam-ico-sm" id="dashCamBlackoutBtn" title="OLED Off"
+                    aria-label="OLED Blackout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Expandable Pro Camera Settings Popover (hidden until tapped) -->
+              <div class="cam-cfg-sheet" id="dashCamCfgSheet">
+                <div class="cam-cfg-row">
+                  <span class="cam-cfg-lbl">RES</span>
+                  <div class="cam-seg" id="dashCamResSeg">
+                    <button type="button" data-val="640x360">360p</button>
+                    <button type="button" data-val="960x540">540p</button>
+                    <button type="button" data-val="1280x720" class="active">720p</button>
+                    <button type="button" data-val="1920x1080">1080p</button>
+                  </div>
+                </div>
+                <div class="cam-cfg-row">
+                  <span class="cam-cfg-lbl">FPS</span>
+                  <div class="cam-seg" id="dashCamFpsSeg">
+                    <button type="button" data-val="20">20 FPS</button>
+                    <button type="button" data-val="30" class="active">30 FPS</button>
+                  </div>
+                </div>
+                <div class="cam-cfg-row">
+                  <span class="cam-cfg-lbl">QUAL</span>
+                  <div class="cam-seg" id="dashCamQualSeg">
+                    <button type="button" data-val="0.42">Fast</button>
+                    <button type="button" data-val="0.55" class="active">Balanced</button>
+                    <button type="button" data-val="0.72">Sharp</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HTTPS Gate -->
+              <div class="cam-https-gate" id="dashCamHttpsGate">
+                <div class="cam-https-box">
+                  <b>HTTPS Diperlukan untuk Kamera iPhone</b>
+                  <p>Safari iOS mewajibkan HTTPS untuk akses kamera. Tap tombol di bawah untuk membuka Dashboard
+                    versi
+                    HTTPS.</p>
+                  <a id="dashCamHttpsLink" href="#">Buka Dashboard HTTPS (:8781)</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Native iPhone Camera Shutter Dock (Right side in Landscape, Bottom in Portrait) -->
+            <div class="cam-dock">
+              <button type="button" class="cam-dock-btn" id="dashCamMirror" title="Mirror" aria-label="Mirror">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M12 3v18" />
+                  <path d="M8 7l-5 5 5 5V7z" />
+                  <path d="M16 7l5 5-5 5V7z" />
+                </svg>
+                <span>Mirror</span>
+              </button>
+
+              <button type="button" class="cam-shutter" id="dashCamToggle" aria-label="Start or Stop Webcam">
+                <span class="cam-shutter-core"></span>
+              </button>
+
+              <button type="button" class="cam-dock-btn" id="dashCamFlip" title="Flip Camera" aria-label="Flip Camera">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+                <span>Flip</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- SLIDE 4: LIVE TASK MANAGER / SAFE INSTANT PROCESS KILLER -->
+        <div class="mon-slide">
+          <section class="proc-wrap" id="procWrap">
+            <div class="proc-head">
+              <div class="proc-title-grp">
+                <span class="proc-dot" id="procLiveDot"></span>
+                <div class="proc-title-col">
+                  <span class="proc-title">TASK MANAGER</span>
+                  <span class="proc-summary" id="procSummary">Memuat...</span>
+                </div>
+              </div>
+              <div class="proc-controls">
+                <button type="button" class="proc-freeze-btn" id="procFreezeBtn" onclick="toggleProcFreeze()">⏸
+                  FREEZE</button>
+                <div class="proc-sort-seg">
+                  <button type="button" class="proc-sort-btn active" id="procSortRam"
+                    onclick="setProcSort('ram')">RAM</button>
+                  <button type="button" class="proc-sort-btn" id="procSortCpu" onclick="setProcSort('cpu')">CPU</button>
+                </div>
+                <button type="button" class="proc-mode-btn active" id="procGroupBtn" onclick="toggleProcGroup()"
+                  title="Group by App / PID">APPS</button>
+                <button type="button" class="proc-ref-btn" onclick="fetchProcs(true)" title="Refresh"
+                  aria-label="Refresh">↻</button>
+              </div>
+            </div>
+            <div class="proc-toast-bar" id="procToast"></div>
+            <div class="proc-list" id="procList">
+              <div class="proc-empty">Memuat daftar aplikasi...</div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="mon-dots" id="monDots">
+        <button type="button" class="mon-dot active" onclick="setMonitorPage(0)" aria-label="Telemetry"></button>
+        <button type="button" class="mon-dot" onclick="setMonitorPage(1)" aria-label="Controls"></button>
+        <button type="button" class="mon-dot" id="monDotCam" onclick="setMonitorPage(2)" aria-label="Webcam"></button>
+        <button type="button" class="mon-dot" id="monDotProc" onclick="setMonitorPage(3)"
+          aria-label="Processes"></button>
+      </div>
+    </div>
+
+    <!-- PAGE 2: MULTI-PAGE APP LAUNCHER SHORTCUTS (Swipe Up/Down, Swipe Left/Right for Pages) -->
+    <div class="hud page sc-page" id="pageShortcuts">
+      <div class="sc-pager" id="scPager"></div>
+      <div class="sc-dots" id="scDots"></div>
+    </div>
+  </div>
+
+  <div class="cam-blackout" id="dashCamBlackout">
+    <span>WEBCAM STREAMING — TAP TO WAKE</span>
+  </div>
+
+  <div class="pc-lock-overlay" id="pcLockOverlay" onclick="toggleLockBlackout()">
+    <div class="pc-lock-inner" id="pcLockInner">
+      <div class="pc-lock-date" id="pcLockDate">---</div>
+      <div class="pc-lock-time" id="pcLockTime"><span id="pcLockHH">--</span><i class="pc-lock-sep">:</i><span
+          id="pcLockMM">--</span></div>
+    </div>
+  </div>
+
+  <!-- PER-APP AUDIO MIXER + OUTPUT SWITCHER POPOVER (Springs directly from Volume bar; tap outside to close) -->
+  <div class="mixer-overlay" id="audioMixerOverlay" onclick="if(event.target===this) closeAudioMixer();">
+    <div class="mixer-sheet" id="audioMixerSheet">
+      <div class="mixer-out-bar" id="audioOutputBar"></div>
+      <div class="mixer-list" id="audioMixerList">
+        <div class="mixer-empty">Memuat audio...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISPLAY PROJECT MODE POPOVER (PC Only / Duplicate / Extend / 2nd Only) -->
+  <div class="proj-overlay" id="projectOverlay" onclick="if(event.target===this) closeProjectMenu();">
+    <div class="proj-sheet" id="projectSheet">
+      <div class="proj-head">PROJECT DISPLAY</div>
+      <div class="proj-grid">
+        <button type="button" class="proj-btn" onclick="setProjectMode('internal')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+          <span>PC ONLY</span>
+        </button>
+        <button type="button" class="proj-btn" onclick="setProjectMode('clone')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="10" rx="1.8"/><rect x="9" y="10" width="13" height="10" rx="1.8"/></svg>
+          <span>DUPLICATE</span>
+        </button>
+        <button type="button" class="proj-btn" onclick="setProjectMode('extend')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="9" height="14" rx="1.8"/><rect x="13" y="5" width="9" height="14" rx="1.8"/></svg>
+          <span>EXTEND</span>
+        </button>
+        <button type="button" class="proj-btn" onclick="setProjectMode('external')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>2ND ONLY</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var everReady = false;
+      var bootT0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      var revealTimer = null;
+      function showOverlay(title, sub, isErr) {
+        if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+        var ov = document.getElementById("dashBootOverlay");
+        if (!ov) return;
+        ov.classList.remove("ready");
+        if (isErr) ov.classList.add("is-err");
+        else ov.classList.remove("is-err");
+        var t = document.getElementById("dboTitle");
+        var s = document.getElementById("dboSub");
+        if (t) t.textContent = title;
+        if (s) s.textContent = sub;
+      }
+      function doReveal() {
+        everReady = true;
+        if (document.body) document.body.classList.add("dash-ready");
+        var ov = document.getElementById("dashBootOverlay");
+        if (ov) {
+          ov.classList.remove("is-err");
+          ov.classList.add("ready");
+        }
+      }
+      window._dashMarkReady = function () {
+        if (everReady) { doReveal(); return; }
+        if (revealTimer) return;
+        var now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+        var wait = Math.max(0, 260 - (now - bootT0));
+        revealTimer = setTimeout(function () {
+          revealTimer = null;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(doReveal);
+          });
+        }, wait);
+      };
+      window._dashShowOffline = function (title, sub) {
+        showOverlay(
+          title || "SERVICE OFFLINE",
+          sub || "Service dashboard berhenti atau PC tidak merespons. Menunggu koneksi ulang...",
+          true
+        );
+      };
+      window.addEventListener("error", function (ev) {
+        if (!everReady) showOverlay("APP ERROR", (ev && ev.message) ? ev.message : "Gagal memuat script dashboard.", true);
+      });
+      setTimeout(function () {
+        if (!everReady) showOverlay("SERVICE OFFLINE", "Tidak dapat terhubung ke PC. Periksa Wi-Fi atau jalankan start_dashboard.bat.", true);
+      }, 4500);
+    })();
+  </script>
+
+  <script src="assets/js/dashboard.js?v=ip33"></script>
+</body>
+
+</html>
