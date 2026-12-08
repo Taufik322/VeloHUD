@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iPhone Webcam Studio</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --panel: #111114;
+    --surface: #18181b;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --cyan: #22d3ee;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .badge.live { color: var(--green); border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.1); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #52525b; }
+  .badge.live .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    padding: 20px 24px;
+    max-width: 1440px; width: 100%; margin: 0 auto;
+  }
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .preview-wrap {
+    position: relative;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .preview-wrap img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: none;
+  }
+  .preview-wrap img.active { display: block; }
+  .preview-wrap img.mirrored { transform: scaleX(-1); }
+  .empty-state {
+    text-align: center; padding: 32px; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .empty-state h2 { font-size: 16px; color: var(--text); }
+  .empty-state p { font-size: 13px; max-width: 380px; line-height: 1.5; }
+
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card h3 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .url-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px; color: var(--cyan);
+    word-break: break-all;
+  }
+  .qr-box {
+    background: #fff;
+    padding: 10px;
+    border-radius: 12px;
+    width: 168px; height: 168px;
+    align-self: center;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-box img { width: 148px; height: 148px; display: block; }
+
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 110px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: #27272a; }
+  .btn.on { border-color: rgba(34, 211, 238, 0.5); color: var(--cyan); background: rgba(34, 211, 238, 0.1); }
+  .btn.danger { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .err { font-size: 12px; color: var(--amber); display: none; }
+  .err.show { display: block; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>iPhone Webcam Studio</h1>
+      <span class="badge" id="liveBadge"><span class="dot"></span><span id="liveLabel">WAITING</span></span>
+    </div>
+    <div class="badge" id="vcamBadge">Virtual Cam: Standby</div>
+  </header>
+
+  <main>
+    <div class="preview-wrap" id="previewWrap">
+      <img id="mjpeg" alt="Live Camera Stream">
+      <div class="empty-state" id="emptyState">
+        <h2>Menunggu Kamera iPhone</h2>
+        <p>Scan QR code di sebelah kanan dengan iPhone, lalu tekan <b>START CAM</b>. Video akan langsung tampil di sini dan otomatis masuk ke <b>OBS Virtual Camera</b>.</p>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h3>1. Buka di iPhone (HTTPS)</h3>
+        <div class="qr-box"><img id="qrImg" alt="QR Code"></div>
+        <div class="url-box" id="phoneUrl">https://192.168.100.22:8781/dash#cam</div>
+        <div class="btn-row">
+          <button class="btn" id="btnCopy">Copy URL</button>
+        </div>
+        <div class="hint">Pertama kali buka di Safari iPhone: jika muncul peringatan sertifikat lokal, klik <b>Show Details → Visit this website</b>.</div>
+      </div>
+
+      <div class="card">
+        <h3>2. Status & Virtual Webcam</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">FPS</div><div class="v" id="stFps">0</div></div>
+          <div class="stat"><div class="k">Resolusi</div><div class="v" id="stRes">-</div></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn on" id="btnVcam">Virtual Cam: ON</button>
+          <button class="btn" id="btnMirror">Mirror: OFF</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnFs">Fullscreen</button>
+          <button class="btn danger" id="btnStop">Stop Stream</button>
+        </div>
+        <div class="err" id="vcamErr"></div>
+        <div class="hint">Di Zoom, Google Meet, Discord, WhatsApp, atau Windows Camera, pilih kamera <b>OBS Virtual Camera</b> (tidak perlu buka aplikasi OBS).</div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+(() => {
+  const mjpeg = document.getElementById('mjpeg');
+  const emptyState = document.getElementById('emptyState');
+  const liveBadge = document.getElementById('liveBadge');
+  const liveLabel = document.getElementById('liveLabel');
+  const vcamBadge = document.getElementById('vcamBadge');
+  const stFps = document.getElementById('stFps');
+  const stRes = document.getElementById('stRes');
+  const phoneUrl = document.getElementById('phoneUrl');
+  const qrImg = document.getElementById('qrImg');
+  const btnCopy = document.getElementById('btnCopy');
+  const btnVcam = document.getElementById('btnVcam');
+  const btnMirror = document.getElementById('btnMirror');
+  const btnFs = document.getElementById('btnFs');
+  const btnStop = document.getElementById('btnStop');
+  const vcamErr = document.getElementById('vcamErr');
+  const previewWrap = document.getElementById('previewWrap');
+
+  let curState = { vcam_enabled: true, mirror: false };
+  let streamAttached = false;
+  let lastUrl = '';
+
+  async function poll() {
+    try {
+      const r = await fetch('/api/cam/status', { cache: 'no-store' });
+      const d = await r.json();
+      curState = d;
+
+      const url = `https://${d.ip || location.hostname}:${d.https_port || 8781}/dash#cam`;
+      if (url !== lastUrl) {
+        lastUrl = url;
+        phoneUrl.textContent = url;
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
+      }
+
+      if (d.streaming) {
+        liveBadge.classList.add('live');
+        liveLabel.textContent = `LIVE • ${d.fps} FPS`;
+        stFps.textContent = d.fps;
+        stRes.textContent = d.width ? `${d.width}×${d.height}` : 'Active';
+        if (!streamAttached) {
+          mjpeg.src = `/api/cam/mjpeg?t=${Date.now()}`;
+          mjpeg.classList.add('active');
+          emptyState.style.display = 'none';
+          streamAttached = true;
+        }
+      } else {
+        liveBadge.classList.remove('live');
+        liveLabel.textContent = 'WAITING';
+        stFps.textContent = '0';
+        stRes.textContent = '-';
+        if (streamAttached) {
+          mjpeg.src = '';
+          mjpeg.classList.remove('active');
+          emptyState.style.display = '';
+          streamAttached = false;
+        }
+      }
+
+      mjpeg.classList.toggle('mirrored', !!d.mirror);
+      btnVcam.textContent = `Virtual Cam: ${d.vcam_enabled ? 'ON' : 'OFF'}`;
+      btnVcam.classList.toggle('on', !!d.vcam_enabled);
+      btnMirror.textContent = `Mirror: ${d.mirror ? 'ON' : 'OFF'}`;
+      btnMirror.classList.toggle('on', !!d.mirror);
+
+      if (d.vcam_active) {
+        vcamBadge.classList.add('live');
+        vcamBadge.textContent = `Virtual Cam: ${d.vcam_device || 'OBS Virtual Camera'}`;
+      } else {
+        vcamBadge.classList.remove('live');
+        vcamBadge.textContent = d.vcam_enabled ? 'Virtual Cam: Standby' : 'Virtual Cam: OFF';
+      }
+
+      if (d.vcam_error) {
+        vcamErr.textContent = 'Virtual Cam: ' + d.vcam_error;
+        vcamErr.classList.add('show');
+      } else {
+        vcamErr.classList.remove('show');
+      }
+    } catch (_) {}
+  }
+
+  btnCopy.addEventListener('click', () => {
+    navigator.clipboard.writeText(phoneUrl.textContent).then(() => {
+      btnCopy.textContent = 'Copied!';
+      setTimeout(() => btnCopy.textContent = 'Copy URL', 1200);
+    });
+  });
+
+  btnVcam.addEventListener('click', async () => {
+    await fetch('/api/cam/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vcam_enabled: !curState.vcam_enabled })
+    });
+    poll();
+  });
+
+  btnMirror.addEventListener('click', async () => {
+    await fetch('/api/cam/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mirror: !curState.mirror })
+    });
+    poll();
+  });
+
+  btnFs.addEventListener('click', () => {
+    if (!document.fullscreenElement) previewWrap.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  });
+
+  btnStop.addEventListener('click', async () => {
+    await fetch('/api/cam/stop', { method: 'POST' });
+    poll();
+  });
+
+  poll();
+  setInterval(poll, 1000);
+})();
+</script>
+</body>
+</html>
