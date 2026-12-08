@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MSI Cam">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
+<title>iPhone Webcam Sender</title>
+<style>
+  :root {
+    --bg: #000000;
+    --panel: rgba(18, 18, 22, 0.84);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #22d3ee;
+    --red: #ef4444;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  .stage {
+    position: fixed; inset: 0;
+    background: #000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  video {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    background: #000;
+    transition: transform 0.15s ease;
+  }
+  video.mirrored { transform: scaleX(-1); }
+  canvas { display: none; }
+
+  .top-bar {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; z-index: 10;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 13px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #71717a;
+  }
+  .dot.live { background: var(--red); box-shadow: 0 0 10px var(--red); }
+  .dot.ready { background: var(--green); }
+
+  .bottom-dock {
+    position: fixed;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
+    display: flex; flex-direction: column; gap: 10px;
+    z-index: 10;
+  }
+  .settings-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .seg {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted);
+  }
+  select {
+    background: #18181b;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-size: 12px; font-weight: 600;
+    outline: none;
+  }
+  .actions-row {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 12px 16px;
+    font-size: 13px; font-weight: 600;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.active { border-color: var(--accent); color: var(--accent); }
+  .btn-main {
+    min-width: 148px; justify-content: center;
+    padding: 14px 24px; font-size: 14px; font-weight: 700;
+    background: var(--green); color: #04120a; border-color: transparent;
+  }
+  .btn-main.streaming {
+    background: var(--red); color: #fff;
+  }
+
+  .notice {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(0,0,0,0.92);
+    display: none; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+  }
+  .notice.show { display: flex; }
+  .notice-card {
+    max-width: 380px; padding: 22px;
+    background: #111114; border: 1px solid var(--border); border-radius: 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .notice-card h2 { font-size: 17px; }
+  .notice-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .notice-card a {
+    display: inline-block; padding: 12px 18px; border-radius: 12px;
+    background: var(--accent); color: #041318; font-weight: 700;
+    text-decoration: none; font-size: 14px;
+  }
+
+  .blackout {
+    position: fixed; inset: 0; z-index: 40;
+    background: #000000;
+    display: none; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+  }
+  .blackout.show { display: flex; }
+  .blackout span { font-size: 12px; color: #27272a; letter-spacing: 0.08em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div class="top-bar">
+    <div class="pill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">IDLE</span>
+    </div>
+    <button class="btn" id="btnBlackout" style="padding:8px 13px;font-size:12px;">OLED Off</button>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="settings-row">
+      <label class="seg">Res
+        <select id="selRes">
+          <option value="640x360">360p (Ultra Fast)</option>
+          <option value="960x540">540p (Smooth)</option>
+          <option value="1280x720" selected>720p (HD)</option>
+          <option value="1920x1080">1080p</option>
+        </select>
+      </label>
+      <label class="seg">FPS
+        <select id="selFps">
+          <option value="20">20</option>
+          <option value="30" selected>30</option>
+          <option value="60">60</option>
+        </select>
+      </label>
+      <label class="seg">Qual
+        <select id="selQual">
+          <option value="0.48">Fast</option>
+          <option value="0.64" selected>Balanced</option>
+          <option value="0.80">Sharp</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn" id="btnFlip">Flip Cam</button>
+      <button class="btn btn-main" id="btnToggle">START CAM</button>
+      <button class="btn" id="btnMirror">Mirror</button>
+    </div>
+  </div>
+
+  <div class="notice" id="httpsNotice">
+    <div class="notice-card">
+      <h2>HTTPS Diperlukan di iPhone</h2>
+      <p>Safari iOS mewajibkan koneksi <b>HTTPS</b> agar kamera bisa diakses. Klik tombol di bawah untuk pindah ke alamat HTTPS lokal (jika muncul peringatan sertifikat, pilih <b>Show Details → Visit this website</b>).</p>
+      <a id="httpsLink" href="#">Buka Versi HTTPS (:8781)</a>
+    </div>
+  </div>
+
+  <div class="blackout" id="blackout">
+    <span>Streaming Active — Tap to Wake UI</span>
+  </div>
+
+<script>
+(() => {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const btnToggle = document.getElementById('btnToggle');
+  const btnFlip = document.getElementById('btnFlip');
+  const btnMirror = document.getElementById('btnMirror');
+  const btnBlackout = document.getElementById('btnBlackout');
+  const blackout = document.getElementById('blackout');
+  const selRes = document.getElementById('selRes');
+  const selFps = document.getElementById('selFps');
+  const selQual = document.getElementById('selQual');
+  const httpsNotice = document.getElementById('httpsNotice');
+  const httpsLink = document.getElementById('httpsLink');
+
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    httpsLink.href = `https://${location.hostname}:8781/cam.html`;
+    httpsNotice.classList.add('show');
+  }
+
+  let stream = null;
+  let streaming = false;
+  let facingMode = 'environment';
+  let mirrored = false;
+  let wakeLock = null;
+  let ws = null;
+  let framesSent = 0;
+  let lastStatTs = performance.now();
+  let lastKb = 0;
+  let encoding = false;
+  let loopTimer = null;
+
+  function setStatus(state, text) {
+    statusDot.className = 'dot' + (state ? ' ' + state : '');
+    statusText.textContent = text;
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
+  }
+
+  function connectWs() {
+    return new Promise((resolve, reject) => {
+      if (ws && ws.readyState === WebSocket.OPEN) { resolve(ws); return; }
+      try { if (ws) ws.close(); } catch (_) {}
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const sock = new WebSocket(`${proto}//${location.host}/api/cam/ws`);
+      sock.binaryType = 'arraybuffer';
+      const t = setTimeout(() => { try { sock.close(); } catch (_) {} reject(new Error('WS timeout')); }, 3000);
+      sock.onopen = () => { clearTimeout(t); ws = sock; resolve(sock); };
+      sock.onerror = () => { clearTimeout(t); reject(new Error('WS error')); };
+      sock.onclose = () => {
+        if (ws === sock) ws = null;
+        if (streaming) {
+          setStatus('', 'RECONNECTING WS...');
+          setTimeout(() => { if (streaming) connectWs().catch(() => {}); }, 500);
+        }
+      };
+    });
+  }
+
+  async function openCamera() {
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    const [w, h] = selRes.value.split('x').map(Number);
+    const fps = Number(selFps.value);
+    const constraints = {
+      audio: false,
+      video: {
+        facingMode: { ideal: facingMode },
+        width: { ideal: w },
+        height: { ideal: h },
+        frameRate: { ideal: fps, max: fps }
+      }
+    };
+    stream = await navigator.mediaDevices.getUserMedia(constraints);
+    video.srcObject = stream;
+    await video.play();
+    setStatus('ready', `READY ${video.videoWidth}x${video.videoHeight}`);
+  }
+
+  function sendOneFrame() {
+    if (!streaming || encoding) return;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    // Backpressure guard: drop frame if network buffer already holds > 120KB (zero lag buildup!)
+    if (ws.bufferedAmount > 120000) return;
+    if (video.readyState < 2 || !video.videoWidth) return;
+
+    const [tw, th] = selRes.value.split('x').map(Number);
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    // Match exact target 16:9 size (or portrait ratio) to avoid heavy PC resize
+    let cw = tw, ch = th;
+    if (vh > vw) {
+      // Portrait mode: preserve aspect ratio within target height
+      ch = th;
+      cw = Math.max(16, Math.round(th * (vw / vh)) & ~1);
+    }
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+
+    encoding = true;
+    ctx.drawImage(video, 0, 0, cw, ch);
+    const qual = Number(selQual.value);
+    canvas.toBlob(blob => {
+      encoding = false;
+      if (!blob || !streaming || !ws || ws.readyState !== WebSocket.OPEN) return;
+      if (ws.bufferedAmount > 150000) return;
+      lastKb = Math.round(blob.size / 1024);
+      ws.send(blob);
+      framesSent++;
+      const now = performance.now();
+      if (now - lastStatTs >= 1000) {
+        const fps = Math.round((framesSent * 1000) / (now - lastStatTs));
+        setStatus('live', `WS LIVE ${fps} FPS • ${cw}x${ch} • ${lastKb}KB`);
+        framesSent = 0;
+        lastStatTs = now;
+      }
+    }, 'image/jpeg', qual);
+  }
+
+  function startPump() {
+    if (loopTimer) clearInterval(loopTimer);
+    framesSent = 0;
+    lastStatTs = performance.now();
+    const intervalMs = Math.max(15, Math.floor(1000 / Number(selFps.value)));
+    loopTimer = setInterval(sendOneFrame, intervalMs);
+  }
+
+  async function startStreaming() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Browser ini tidak mendukung kamera pada alamat HTTP. Buka lewat HTTPS (:8781).');
+        return;
+      }
+      setStatus('', 'OPENING CAM...');
+      await openCamera();
+      await connectWs();
+      await requestWakeLock();
+      streaming = true;
+      btnToggle.textContent = 'STOP CAM';
+      btnToggle.classList.add('streaming');
+      setStatus('live', 'WS STREAMING...');
+      startPump();
+    } catch (err) {
+      setStatus('', 'CAM ERROR');
+      alert('Gagal membuka kamera: ' + err.message);
+    }
+  }
+
+  async function stopStreaming() {
+    streaming = false;
+    if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+    encoding = false;
+    btnToggle.textContent = 'START CAM';
+    btnToggle.classList.remove('streaming');
+    releaseWakeLock();
+    if (ws) {
+      try { if (ws.readyState === WebSocket.OPEN) ws.send('stop'); ws.close(); } catch (_) {}
+      ws = null;
+    }
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+      video.srcObject = null;
+    }
+    try { await fetch('/api/cam/stop', { method: 'POST' }); } catch (_) {}
+    setStatus('', 'IDLE');
+  }
+
+  btnToggle.addEventListener('click', () => {
+    if (streaming) stopStreaming(); else startStreaming();
+  });
+
+  btnFlip.addEventListener('click', async () => {
+    facingMode = facingMode === 'environment' ? 'user' : 'environment';
+    if (streaming) {
+      try { await openCamera(); } catch (_) {}
+    }
+  });
+
+  btnMirror.addEventListener('click', async () => {
+    mirrored = !mirrored;
+    video.classList.toggle('mirrored', mirrored);
+    btnMirror.classList.toggle('active', mirrored);
+    try {
+      await fetch('/api/cam/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mirror: mirrored })
+      });
+    } catch (_) {}
+  });
+
+  selRes.addEventListener('change', async () => {
+    if (streaming) { try { await openCamera(); } catch (_) {} }
+  });
+
+  selFps.addEventListener('change', async () => {
+    if (streaming) {
+      try { await openCamera(); } catch (_) {}
+      startPump();
+    }
+  });
+
+  btnBlackout.addEventListener('click', () => blackout.classList.add('show'));
+  blackout.addEventListener('click', () => blackout.classList.remove('show'));
+
+  window.addEventListener('beforeunload', () => {
+    if (streaming) {
+      navigator.sendBeacon('/api/cam/stop');
+    }
+  });
+})();
+</script>
+</body>
+</html>
