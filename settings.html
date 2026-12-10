@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSI Studio — Command Center</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Audiowide&family=Bebas+Neue&family=Big+Shoulders+Display:wght@800;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,900;1,6..96,900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,800;1,800&family=Michroma&family=Montserrat:ital,wght@0,900;1,900&family=Orbitron:wght@800;900&family=Oswald:wght@700&family=Oxanium:wght@700;800&family=Playfair+Display:ital,wght@0,900;1,900&family=Space+Grotesk:wght@700&family=Syne:wght@800&family=Unbounded:wght@800;900&display=swap" />
+  <link rel="stylesheet" href="assets/css/settings_v3.css?v=22" />
+</head>
+
+<body>
+  <div class="v3-app">
+    <!-- FLOATING CENTERED APPLE-STYLE TOP DOCK -->
+    <header class="v3-topbar">
+      <div class="v3-brand">
+        <span class="v3-brand-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </span>
+        <div>
+          <span class="v3-brand-name">MSI Studio</span>
+          <span class="v3-brand-ver">Bento</span>
+        </div>
+      </div>
+
+      <nav class="v3-dock" aria-label="Primary Navigation">
+        <button class="nav-item active" data-screen="screenLaptop" onclick="switchScreen(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-screen="screenMonitor" onclick="switchScreen(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>
+          <span>Layout</span>
+        </button>
+        <button class="nav-item" data-screen="screenThemes" onclick="switchScreen(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.2"/><circle cx="17.5" cy="10.5" r="2.2"/><circle cx="8.5" cy="7.5" r="2.2"/><circle cx="6.5" cy="12.5" r="2.2"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1 0 1.7-.7 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.5-.7-.5-1.1a1.6 1.6 0 0 1 1.7-1.7h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/></svg>
+          <span>Themes</span>
+        </button>
+        <button class="nav-item" data-screen="screenShortcuts" onclick="switchScreen(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span>Shortcuts</span>
+        </button>
+        <button class="nav-item" data-screen="screenWebcam" onclick="switchScreen(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>
+          <span>Webcam</span>
+          <i class="wc-nav-dot" id="wcNavDot"></i>
+        </button>
+      </nav>
+
+      <div class="v3-actions">
+        <button class="btn-glass" id="undoBtn" onclick="undoLayout()" title="Undo layout change" style="display:none;">Undo</button>
+        <span class="status-pill" id="saveStatus">Synced</span>
+        <a class="btn-primary" href="/dash" target="_blank">
+          <span>Open HUD</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <div class="v3-body">
+      <!-- TAB 1: OVERVIEW (BENTO COMMAND CENTER) -->
+      <main class="workspace active" id="screenLaptop">
+        <div class="bento-scroll">
+          <div class="bento-inner">
+            <div class="bento-hero">
+              <div>
+                <h1>Command Center</h1>
+                <p>Kontrol cepat kipas, power plan, gaya Custom OSD 144Hz, dan setelan sistem dalam satu layar.</p>
+              </div>
+            </div>
+
+            <div class="bento-grid-2">
+              <!-- HARDWARE BENTO -->
+              <section class="bento-card">
+                <div class="bento-card-hdr">
+                  <div class="bento-card-title">
+                    <span class="bento-ico" style="--c:#38bdf8;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </span>
+                    <div>
+                      <h3>Hardware &amp; Power</h3>
+                      <p>Profil kipas &amp; skema daya Windows aktif</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="field-lbl">Fan Profile</div>
+                  <div class="seg-track" id="fanSeg">
+                    <button class="seg-btn" data-fan="silent" onclick="setFanMode('silent')">Silent</button>
+                    <button class="seg-btn" data-fan="balanced" onclick="setFanMode('balanced')">Balanced</button>
+                    <button class="seg-btn" data-fan="turbo" onclick="setFanMode('turbo')">Turbo</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="field-lbl">Windows Power Plan</div>
+                  <div class="seg-track" id="pwrSeg">
+                    <button class="seg-btn" data-pwr="minimal" onclick="setPowerPlan('minimal')">Minimal</button>
+                    <button class="seg-btn" data-pwr="balanced" onclick="setPowerPlan('balanced')">Balanced</button>
+                    <button class="seg-btn" data-pwr="ultimate" onclick="setPowerPlan('ultimate')">Ultimate</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- LAPTOP OSD BENTO -->
+              <section class="bento-card">
+                <div class="bento-card-hdr">
+                  <div class="bento-card-title">
+                    <span class="bento-ico" style="--c:#a855f7;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>
+                    </span>
+                    <div>
+                      <h3>Laptop OSD Style</h3>
+                      <p>Klik kartu untuk apply &amp; preview langsung di layar</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="osd-style-grid" id="osdStyleGrid"></div>
+
+                <div class="preset-row">
+                  <button class="btn-glass" onclick="previewOsd('fan','turbo')">Test Fan</button>
+                  <button class="btn-glass" onclick="previewOsd('power','ultimate')">Test Power</button>
+                  <button class="btn-glass" onclick="previewOsd('brightness','75')">Test Bright</button>
+                  <button class="btn-glass" onclick="previewOsd('volume','65')">Test Vol</button>
+                </div>
+              </section>
+            </div>
+
+            <div class="bento-grid-3">
+              <!-- POLLING RATE -->
+              <section class="bento-card">
+                <div class="bento-card-title">
+                  <span class="bento-ico" style="--c:#34d399;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </span>
+                  <div>
+                    <h3>Polling Rate</h3>
+                    <p>Kecepatan update sensor</p>
+                  </div>
+                </div>
+                <div class="seg-track" id="rateSeg">
+                  <button class="seg-btn" data-ms="500" onclick="setRefreshMs(500)">0.5s</button>
+                  <button class="seg-btn" data-ms="1000" onclick="setRefreshMs(1000)">1s</button>
+                  <button class="seg-btn" data-ms="2000" onclick="setRefreshMs(2000)">2s</button>
+                  <button class="seg-btn" data-ms="3000" onclick="setRefreshMs(3000)">3s</button>
+                  <button class="seg-btn" data-ms="5000" onclick="setRefreshMs(5000)">5s</button>
+                </div>
+              </section>
+
+              <!-- THERMAL ALERTS -->
+              <section class="bento-card">
+                <div class="bento-card-title">
+                  <span class="bento-ico" style="--c:#fbbf24;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                  </span>
+                  <div>
+                    <h3>Thermal Alerts</h3>
+                    <p>Batas kuning &amp; merah (&deg;C)</p>
+                  </div>
+                </div>
+                <div class="opt-list">
+                  <div class="opt-row">
+                    <span>Warm Warning</span>
+                    <input class="num-input" type="number" id="warn_temp" min="50" max="95" value="72" onchange="setNum('warn_temp', this.value)" />
+                  </div>
+                  <div class="opt-row">
+                    <span>Hot Alert</span>
+                    <input class="num-input" type="number" id="hot_temp" min="60" max="105" value="85" onchange="setNum('hot_temp', this.value)" />
+                  </div>
+                </div>
+              </section>
+
+              <!-- BACKUP & RESET -->
+              <section class="bento-card">
+                <div class="bento-card-title">
+                  <span class="bento-ico" style="--c:#fb7185;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  </span>
+                  <div>
+                    <h3>Backup &amp; Reset</h3>
+                    <p>Simpan atau pulihkan setelan</p>
+                  </div>
+                </div>
+                <div class="preset-row">
+                  <button class="btn-glass" onclick="exportConfig()">Export JSON</button>
+                  <button class="btn-glass" onclick="importConfig()">Import JSON</button>
+                </div>
+                <button class="btn-danger-full" onclick="resetAll()">Reset All Settings</button>
+              </section>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 2: LAYOUT EDITOR (LIVE IPHONE 16) -->
+      <main class="workspace" id="screenMonitor">
+        <div class="ws-grid">
+          <section class="stage">
+            <div class="stage-float-bar">
+              <div class="pill-group">
+                <button class="pill-opt active" id="monPage0" onclick="setMonPage(0)">Telemetry</button>
+                <button class="pill-opt" id="monPage1" onclick="setMonPage(1)">Controls</button>
+              </div>
+              <span class="bar-sep"></span>
+              <div class="pill-group">
+                <button class="pill-opt active" id="oriLand" onclick="setOri('landscape')">Landscape</button>
+                <button class="pill-opt" id="oriPort" onclick="setOri('portrait')">Portrait</button>
+              </div>
+              <span class="bar-sep"></span>
+              <div class="pill-group" id="deviceModelGroup">
+                <button class="pill-opt active" id="devIp16" onclick="setDeviceModel('iphone16')">iPhone 16</button>
+                <button class="pill-opt" id="devIpx" onclick="setDeviceModel('iphonex')">iPhone X</button>
+              </div>
+              <span class="bar-sep"></span>
+              <div class="pill-group" id="monPresetsGroup">
+                <button class="pill-opt" onclick="applyLayoutAction('classic')">Classic</button>
+                <button class="pill-opt" onclick="applyLayoutAction('gaming')">Gaming</button>
+                <button class="pill-opt" onclick="applyLayoutAction('auto')">Auto-Fit</button>
+              </div>
+              <span class="bar-sep"></span>
+              <button class="btn-ghost-sm" onclick="applyLayoutAction('reset')">Reset</button>
+              <button class="btn-primary-sm" onclick="saveGridPreset()">+ Save Grid</button>
+            </div>
+
+            <div class="saved-strip" id="savedGridBar"></div>
+
+            <div class="stage-canvas" id="psStage">
+              <div class="phone-glow" id="phoneGlow"></div>
+              <div class="live-phone-scaler" id="livePhoneScaler">
+                <div class="phone-chassis" id="ipxFrame">
+                  <div class="phone-notch"></div>
+                  <iframe id="liveDashFrame" src="/dash?preview=1&v=ip18i" title="Live iPhone 16 Dashboard"></iframe>
+                  <div class="live-overlay-grid" id="ipxGrid"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-caption">
+              <span>Drag kartu untuk pindah &middot; Tarik sudut kanan-bawah untuk resize &middot; Klik kartu untuk edit di kanan</span>
+            </div>
+          </section>
+
+          <aside class="inspector">
+            <div class="insp-tabs">
+              <button class="insp-tab active" data-dtab="dtabCard" onclick="switchDockTab(this)">Card</button>
+              <button class="insp-tab" data-dtab="dtabLayers" onclick="switchDockTab(this)">Layers</button>
+            </div>
+            <div class="insp-pane active" id="dtabCard">
+              <div class="card-matrix" id="dockCardPicker"></div>
+              <div class="insp-scroll" id="dockCardBody"></div>
+            </div>
+            <div class="insp-pane" id="dtabLayers">
+              <div class="pane-banner">
+                <span>Layer Stack</span>
+                <span class="banner-hint">Drag atau &uarr;&darr;</span>
+              </div>
+              <div class="insp-scroll">
+                <div class="layer-list" id="psLayersList"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- TAB 3: THEMES & VISUAL GALLERY -->
+      <main class="workspace" id="screenThemes">
+        <div class="bento-scroll">
+          <div class="bento-inner">
+            <div class="bento-hero">
+              <div>
+                <h1>Themes &amp; Appearance</h1>
+                <p>Pilih palet warna, 12 gaya template visual, dan opsi OLED untuk dashboard iPhone kamu.</p>
+              </div>
+            </div>
+
+            <section class="bento-card">
+              <div class="bento-card-title">
+                <span class="bento-ico" style="--c:#38bdf8;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+                </span>
+                <div>
+                  <h3>Color Palette</h3>
+                  <p>Klik untuk langsung mengganti warna aksen di HUD</p>
+                </div>
+              </div>
+              <div class="palette-grid-wide" id="themePills"></div>
+            </section>
+
+            <section class="bento-card">
+              <div class="bento-card-title">
+                <span class="bento-ico" style="--c:#a855f7;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+                </span>
+                <div>
+                  <h3>Visual Templates</h3>
+                  <p>Preview visual untuk seluruh 12 template dashboard</p>
+                </div>
+              </div>
+              <div class="tpl-grid-wide" id="tplGrid"></div>
+            </section>
+
+            <section class="bento-card">
+              <div class="bento-card-hdr">
+                <div class="bento-card-title">
+                  <span class="bento-ico" style="--c:#fb7185;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </span>
+                  <div>
+                    <h3>Lockscreen Clock Font</h3>
+                    <p>16 pilihan font display dengan preview langsung &amp; mode Italic / Normal</p>
+                  </div>
+                </div>
+                <div class="seg-track" id="lockItalicSeg" style="width:168px;flex-shrink:0;">
+                  <button type="button" class="seg-btn active" data-li="1" onclick="setLockItalic(true)">Italic</button>
+                  <button type="button" class="seg-btn" data-li="0" onclick="setLockItalic(false)">Normal</button>
+                </div>
+              </div>
+              <div class="lock-font-grid" id="lockFontGrid"></div>
+            </section>
+
+            <div class="bento-grid-2">
+              <section class="bento-card">
+                <div class="bento-card-title">
+                  <span class="bento-ico" style="--c:#34d399;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  </span>
+                  <div>
+                    <h3>Sensor Presets</h3>
+                    <p>Pilih kelengkapan data sensor dalam 1 klik</p>
+                  </div>
+                </div>
+                <div class="preset-row">
+                  <button class="btn-glass" onclick="applyPreset('all')">All Data</button>
+                  <button class="btn-glass" onclick="applyPreset('gaming')">Gaming</button>
+                  <button class="btn-glass" onclick="applyPreset('minimal')">Minimal</button>
+                </div>
+              </section>
+
+              <section class="bento-card">
+                <div class="bento-card-title">
+                  <span class="bento-ico" style="--c:#fbbf24;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+                  </span>
+                  <div>
+                    <h3>Display &amp; OLED</h3>
+                    <p>Efek grafik dan proteksi burn-in layar OLED</p>
+                  </div>
+                </div>
+                <div class="opt-list" id="globalToggleRows"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 4: SHORTCUTS (STREAM DECK) -->
+      <main class="workspace" id="screenShortcuts">
+        <div class="ws-grid">
+          <section class="stage">
+            <div class="stage-float-bar">
+              <div class="pill-group" id="scPageTabs"></div>
+              <button class="btn-ghost-sm" onclick="addScPage()">+ Page</button>
+              <span class="bar-sep"></span>
+              <div class="pill-group">
+                <button class="pill-opt active" id="scOriLand" onclick="setScOri('landscape')">Landscape</button>
+                <button class="pill-opt" id="scOriPort" onclick="setScOri('portrait')">Portrait</button>
+              </div>
+              <span class="bar-sep"></span>
+              <div class="pill-group">
+                <button class="pill-opt active" id="scDevIp16" onclick="setDeviceModel('iphone16')">iPhone 16</button>
+                <button class="pill-opt" id="scDevIpx" onclick="setDeviceModel('iphonex')">iPhone X</button>
+              </div>
+              <span class="bar-sep"></span>
+              <button class="btn-ghost-sm" onclick="autoArrangeShortcuts()">Auto-Fit</button>
+              <button class="btn-primary-sm" onclick="addShortcut()">+ Add App</button>
+            </div>
+            <div class="saved-strip" id="scQuickChips"></div>
+            <div class="stage-canvas" id="scStage">
+              <div class="phone-glow"></div>
+              <div class="live-phone-scaler" id="scPhoneScaler">
+                <div class="phone-chassis" id="scPhoneChassis">
+                  <div class="phone-notch"></div>
+                  <div class="live-overlay-grid sc-canvas-grid" id="scPreviewGrid"></div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-caption">
+              <span>Geser ke atas di iPhone untuk membuka Shortcuts &middot; Drag untuk susun &middot; Tarik sudut untuk resize</span>
+            </div>
+          </section>
+
+          <aside class="inspector">
+            <div class="pane-banner">
+              <span>Shortcut Inspector</span>
+              <span class="banner-hint" id="scGridHint">12&times;6 Grid</span>
+            </div>
+            <div class="insp-scroll" id="scInspector"></div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- TAB 5: WEBCAM STUDIO -->
+      <main class="workspace" id="screenWebcam">
+        <div class="ws-grid">
+          <section class="stage">
+            <div class="stage-float-bar">
+              <span class="wc-live-pill" id="wcLivePill"><i class="wc-dot"></i><b id="wcLiveTxt">WAITING</b></span>
+              <span class="bar-sep"></span>
+              <div class="pill-group">
+                <button class="pill-opt active" id="wcBtnVcam" onclick="toggleWebcamVcam()">Virtual Cam: ON</button>
+                <button class="pill-opt" id="wcBtnMirror" onclick="toggleWebcamMirror()">Mirror: OFF</button>
+              </div>
+              <span class="bar-sep"></span>
+              <button class="btn-ghost-sm" onclick="fullscreenWebcam()">Fullscreen</button>
+              <button class="btn-ghost-sm wc-stop-btn" onclick="stopWebcamStream()">Stop</button>
+            </div>
+
+            <div class="stage-canvas">
+              <div class="wc-preview-box" id="wcPreviewBox">
+                <img id="wcMjpeg" alt="Live iPhone Webcam" />
+                <div class="wc-empty" id="wcEmpty">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>
+                  <h3>Menunggu Kamera iPhone</h3>
+                  <p>Scan QR di kanan atau geser ke Slide 3 di Dashboard iPhone lalu tap tombol shutter.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-caption">
+              <span id="wcCaption">OBS Virtual Camera siap dipilih di Zoom, Google Meet, Discord, WhatsApp &amp; Windows Camera</span>
+            </div>
+          </section>
+
+          <aside class="inspector">
+            <div class="pane-banner">
+              <span>iPhone Webcam</span>
+              <span class="banner-hint" id="wcDevHint">Standby</span>
+            </div>
+            <div class="insp-scroll">
+              <div class="sec-card">
+                <div class="sec-title">Live Telemetry</div>
+                <div class="wc-stat-grid">
+                  <div class="wc-stat"><small>FPS</small><b id="wcFps">0</b></div>
+                  <div class="wc-stat"><small>Resolution</small><b id="wcRes">--</b></div>
+                </div>
+                <div class="wc-err" id="wcErr"></div>
+              </div>
+
+              <div class="sec-card">
+                <div class="sec-title">Connect iPhone (HTTPS :8781)</div>
+                <div class="wc-qr-wrap"><img id="wcQrImg" alt="QR Code" /></div>
+                <div class="wc-url-box" id="wcPhoneUrl">https://192.168.100.22:8781/dash#cam</div>
+                <button class="btn-glass" style="width:100%;justify-content:center;" id="wcCopyBtn" onclick="copyWebcamUrl()">Copy Dashboard HTTPS URL</button>
+                <p class="wc-hint">Supaya fullscreen tanpa bar Safari: buka link HTTPS di atas di Safari &rarr; <b>Share &rarr; Add to Home Screen</b>.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/settings.js?v=58"></script>
+</body>
+
+</html>
