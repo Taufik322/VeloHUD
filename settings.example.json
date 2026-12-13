@@ -1,0 +1,254 @@
+{
+  "show_gpu": true,
+  "show_cpu": true,
+  "show_ram": true,
+  "show_network": true,
+  "show_fan": true,
+  "show_power": true,
+  "show_ctrl_volume": true,
+  "show_ctrl_brightness": true,
+  "show_ctrl_media": true,
+  "show_ctrl_kbd": false,
+  "show_ctrl_sys": true,
+  "ctrl_layout": {
+    "media": {
+      "x": 0,
+      "y": 0,
+      "w": 5,
+      "h": 4
+    },
+    "sys": {
+      "x": 0,
+      "y": 4,
+      "w": 5,
+      "h": 2
+    },
+    "kbd": {
+      "x": 5,
+      "y": 0,
+      "w": 3,
+      "h": 6
+    },
+    "brightness": {
+      "x": 8,
+      "y": 0,
+      "w": 2,
+      "h": 6
+    },
+    "volume": {
+      "x": 10,
+      "y": 0,
+      "w": 2,
+      "h": 6
+    }
+  },
+  "ctrl_layout_portrait": {
+    "media": {
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 3
+    },
+    "kbd": {
+      "x": 0,
+      "y": 3,
+      "w": 2,
+      "h": 6
+    },
+    "brightness": {
+      "x": 2,
+      "y": 3,
+      "w": 2,
+      "h": 6
+    },
+    "volume": {
+      "x": 4,
+      "y": 3,
+      "w": 2,
+      "h": 6
+    },
+    "sys": {
+      "x": 0,
+      "y": 9,
+      "w": 6,
+      "h": 3
+    }
+  },
+  "show_gpu_name": true,
+  "show_gpu_temp": true,
+  "show_gpu_load": true,
+  "show_gpu_clock": true,
+  "show_gpu_vram": true,
+  "show_gpu_power": true,
+  "show_cpu_temp": true,
+  "show_cpu_load": true,
+  "show_cpu_clock": true,
+  "show_cpu_power": true,
+  "show_fps": true,
+  "show_ram_total": true,
+  "show_ram_used": true,
+  "show_ram_free": true,
+  "show_net_down": true,
+  "show_net_up": true,
+  "show_battery": true,
+  "show_graphs": true,
+  "show_gpu_graph": true,
+  "show_cpu_graph": true,
+  "show_net_graph": true,
+  "show_corner_accents": true,
+  "oled_pixel_shift": true,
+  "show_cpu_cores": false,
+  "show_igpu": false,
+  "show_gpu_memclk": false,
+  "show_gpu_fan": false,
+  "show_frametime": false,
+  "show_ram_commit": false,
+  "show_storage": false,
+  "show_disk0": true,
+  "show_disk1": true,
+  "show_system_info": false,
+  "card_order": [
+    "cpu",
+    "gpu",
+    "ram",
+    "net",
+    "disk0",
+    "disk1",
+    "fan",
+    "power",
+    "fps"
+  ],
+  "layout": {
+    "cpu": {
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 6
+    },
+    "gpu": {
+      "x": 4,
+      "y": 0,
+      "w": 4,
+      "h": 6
+    },
+    "ram": {
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 2
+    },
+    "net": {
+      "x": 8,
+      "y": 2,
+      "w": 4,
+      "h": 2
+    },
+    "fan": {
+      "x": 8,
+      "y": 4,
+      "w": 2,
+      "h": 2
+    },
+    "power": {
+      "x": 10,
+      "y": 4,
+      "w": 2,
+      "h": 2
+    },
+    "fps": {
+      "x": 6,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "z": 10
+    },
+    "disk0": {
+      "x": 8,
+      "y": 4,
+      "w": 2,
+      "h": 2
+    },
+    "disk1": {
+      "x": 10,
+      "y": 4,
+      "w": 2,
+      "h": 2
+    }
+  },
+  "layout_portrait": {
+    "cpu": {
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 5
+    },
+    "gpu": {
+      "x": 3,
+      "y": 0,
+      "w": 3,
+      "h": 5
+    },
+    "ram": {
+      "x": 0,
+      "y": 5,
+      "w": 6,
+      "h": 3
+    },
+    "net": {
+      "x": 0,
+      "y": 8,
+      "w": 6,
+      "h": 2
+    },
+    "fan": {
+      "x": 0,
+      "y": 10,
+      "w": 3,
+      "h": 2
+    },
+    "power": {
+      "x": 3,
+      "y": 10,
+      "w": 3,
+      "h": 2
+    },
+    "fps": {
+      "x": 4,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "z": 10
+    },
+    "disk0": {
+      "x": 0,
+      "y": 10,
+      "w": 3,
+      "h": 2
+    },
+    "disk1": {
+      "x": 3,
+      "y": 10,
+      "w": 3,
+      "h": 2
+    }
+  },
+  "ram_style": "pie",
+  "gpu_style": "arc",
+  "cpu_style": "arc",
+  "net_style": "chart",
+  "disk_style": "chart",
+  "color_theme": "msi",
+  "osd_style": "capsule",
+  "lock_font": "saira",
+  "lock_italic": true,
+  "ui_template": "pure",
+  "device_model": "iphone16",
+  "layouts_by_template": {},
+  "saved_grid_presets": [],
+  "card_inner_order": {},
+  "card_inner_layout": {},
+  "refresh_ms": 1000,
+  "warn_temp": 72,
+  "hot_temp": 85,
+  "shortcuts": []
+}
