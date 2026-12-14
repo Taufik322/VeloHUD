@@ -124,7 +124,7 @@
       display: inline-block;
     }
   </style>
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=ip34" />
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=ip35" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" media="print" onload="this.media='all'"
@@ -886,13 +886,17 @@
     </div>
   </div>
 
-  <!-- PER-APP AUDIO MIXER + INLINE OUTPUT PICKER (Springs from Volume bar; tap outside to close) -->
-  <div class="mixer-overlay" id="audioMixerOverlay" onclick="if(event.target===this) closeAudioMixer();">
-    <div class="mixer-sheet" id="audioMixerSheet">
-      <div class="mixer-out-bar" id="audioOutputBar"></div>
-      <div class="mixer-out-picker" id="audioOutputPicker"></div>
-      <div class="mixer-list" id="audioMixerList">
-        <div class="mixer-empty">Memuat audio...</div>
+  <!-- PER-APP AUDIO MIXER + SEPARATE SIDE AUDIO OUTPUT CARD (Tap outside to close) -->
+  <div class="mixer-overlay" id="audioMixerOverlay" onclick="if(event.target===this || event.target.id==='audioMixerDock') closeAudioMixer();">
+    <div class="mixer-dock" id="audioMixerDock">
+      <div class="mixer-sheet" id="audioMixerSheet">
+        <div class="mixer-list" id="audioMixerList">
+          <div class="mixer-empty">Memuat audio...</div>
+        </div>
+      </div>
+      <div class="mixer-out-sheet" id="audioOutputSheet">
+        <div class="mixer-out-head">OUTPUT</div>
+        <div class="mixer-out-list" id="audioOutputPicker"></div>
       </div>
     </div>
   </div>
@@ -976,7 +980,7 @@
     })();
   </script>
 
-  <script src="assets/js/dashboard.js?v=ip34"></script>
+  <script src="assets/js/dashboard.js?v=ip35"></script>
 </body>
 
 </html>

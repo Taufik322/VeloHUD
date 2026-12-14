@@ -4414,128 +4414,126 @@ video.cam-bg-keeper {
   color: #000000;
 }
 
-/* Audio Output Switcher — Minimal Single Pill + Inline OLED Device Picker */
-.mixer-out-bar {
+/* Side-by-side Pure OLED Dock: Volume Mixer + Separate Thumb-Friendly Audio Output Card */
+.mixer-dock {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  max-width: calc(100vw - 20px);
+  height: calc(100dvh - 16px);
+  max-height: calc(100dvh - 16px);
+}
+.mixer-out-sheet {
   display: none;
   flex: 0 0 auto;
-  justify-content: center;
-  padding: 12px 14px 0;
+  width: clamp(168px, 24vw, 210px);
+  height: 100%;
+  background: #08080a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 26px;
+  padding: 12px 10px 10px;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  will-change: transform, opacity;
+  transform: translate3d(var(--mx-dx, 140px), var(--mx-dy, 0px), 0) scale(0.28);
+  opacity: 0;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
 }
-.mixer-out-bar.has-devs {
+.mixer-out-sheet.has-devs {
   display: flex;
 }
-.mixer-out-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #000000;
-  color: rgba(255, 255, 255, 0.86);
+.mixer-overlay.show .mixer-out-sheet {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+.mixer-out-head {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-.mixer-out-trigger:active {
-  transform: scale(0.95);
-}
-.mixer-sheet.picking-output .mixer-out-trigger {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
-}
-.mixer-out-trigger svg {
-  width: 13px;
-  height: 13px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.38);
+  text-align: center;
   flex: 0 0 auto;
 }
-.mixer-out-chev {
-  width: 11px !important;
-  height: 11px !important;
-  opacity: 0.55;
-  transition: transform 0.2s ease;
-}
-.mixer-sheet.picking-output .mixer-out-chev {
-  transform: rotate(180deg);
-}
-
-.mixer-out-picker {
-  display: none;
+.mixer-out-list {
   flex: 1 1 0;
   min-height: 0;
-  min-width: 240px;
-  padding: 12px 14px 14px;
+  display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 8px;
   overflow-y: auto;
   scrollbar-width: none;
 }
-.mixer-out-picker::-webkit-scrollbar {
+.mixer-out-list::-webkit-scrollbar {
   display: none;
 }
-.mixer-sheet.picking-output .mixer-out-picker {
-  display: flex;
-}
-.mixer-sheet.picking-output .mixer-list {
-  display: none;
-}
-.mixer-out-row {
+.mixer-out-card {
+  flex: 1 1 0;
+  min-height: 58px;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 15px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   background: #000000;
-  color: rgba(255, 255, 255, 0.82);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: left;
+  color: rgba(255, 255, 255, 0.84);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
 }
-.mixer-out-row:active {
-  transform: scale(0.97);
+.mixer-out-card:active {
+  transform: scale(0.95);
 }
-.mixer-out-row.active {
+.mixer-out-card.active {
   background: #ffffff;
   border-color: #ffffff;
   color: #000000;
 }
-.mixer-out-row-l {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.mixer-out-row-l svg {
-  width: 17px;
-  height: 17px;
+.mixer-out-card svg {
+  width: 22px;
+  height: 22px;
   flex: 0 0 auto;
 }
-.mixer-out-row-l span {
+.mixer-out-card-name {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mixer-out-check {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  opacity: 0;
-}
-.mixer-out-row.active .mixer-out-check {
-  opacity: 1;
+@media (orientation: portrait) {
+  .mixer-dock {
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    max-height: calc(100dvh - 24px);
+    width: calc(100vw - 24px);
+  }
+  .mixer-out-sheet {
+    width: 100%;
+    height: auto;
+    padding: 10px;
+  }
+  .mixer-out-list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .mixer-out-card {
+    min-width: 96px;
+    min-height: 66px;
+  }
 }
 
 /* Display Project Mode Pure OLED Popover */
@@ -4856,9 +4854,11 @@ video.cam-bg-keeper {
 
 .mixer-sheet {
   width: auto;
-  max-width: calc(100vw - 24px);
-  height: calc(100dvh - 16px);
-  max-height: calc(100dvh - 16px);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  flex: 0 1 auto;
+  min-width: 0;
   background: #08080a;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 26px;
@@ -4873,7 +4873,8 @@ video.cam-bg-keeper {
 
 @media (orientation: portrait) {
   .mixer-sheet {
-    height: min(68dvh, 520px);
+    width: 100%;
+    height: min(56dvh, 430px);
   }
 }
 
