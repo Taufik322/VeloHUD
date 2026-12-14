@@ -669,6 +669,8 @@ function openAudioMixer() {
 
 function closeAudioMixer() {
   const ov = $("audioMixerOverlay");
+  const sh = $("audioMixerSheet");
+  if (sh) sh.classList.remove("picking-output");
   if (ov) {
     _syncMixerOrigin();
     ov.classList.remove("show");
@@ -861,12 +863,21 @@ async function toggleAppMute(exe, muted) {
   fetchAudioSessions();
 }
 
+function toggleOutputPicker() {
+  const sh = $("audioMixerSheet");
+  if (sh) sh.classList.toggle("picking-output");
+}
+
 function renderAudioOutputs(outs) {
   const bar = $("audioOutputBar");
-  if (!bar) return;
+  const picker = $("audioOutputPicker");
+  if (!bar || !picker) return;
   if (!Array.isArray(outs) || outs.length < 2) {
     bar.classList.remove("has-devs");
     bar.innerHTML = "";
+    picker.innerHTML = "";
+    const sh = $("audioMixerSheet");
+    if (sh) sh.classList.remove("picking-output");
     return;
   }
   const sig = outs.map(o => o.id + ":" + (o.active ? 1 : 0)).join("|");
@@ -874,24 +885,33 @@ function renderAudioOutputs(outs) {
   bar.dataset.sig = sig;
   bar.classList.add("has-devs");
   const OUT_ICONS = {
-    headset: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
-    monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
-    bluetooth: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>`,
-    speaker: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
+    headset: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+    monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    bluetooth: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>`,
+    speaker: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
   };
-  const chips = outs.map(o => {
+  const chevSvg = `<svg class="mixer-out-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+  const chkSvg = `<svg class="mixer-out-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+  const active = outs.find(o => o.active) || outs[0];
+  const actName = String(active.name || "Output").replace(/</g, "&lt;");
+  const actIco = OUT_ICONS[active.kind] || OUT_ICONS.speaker;
+  bar.innerHTML = `<button type="button" class="mixer-out-trigger" onclick="toggleOutputPicker()">${actIco}<span>${actName}</span>${chevSvg}</button>`;
+
+  picker.innerHTML = outs.map(o => {
     const safeId = String(o.id || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
     const safeNm = String(o.name || "Output").replace(/</g, "&lt;");
     const ico = OUT_ICONS[o.kind] || OUT_ICONS.speaker;
-    return `<button type="button" class="mixer-out-chip${o.active ? " active" : ""}" onclick="setAudioOutput('${safeId}')">${ico}<span>${safeNm}</span></button>`;
+    return `<button type="button" class="mixer-out-row${o.active ? " active" : ""}" onclick="setAudioOutput('${safeId}')"><span class="mixer-out-row-l">${ico}<span>${safeNm}</span></span>${chkSvg}</button>`;
   }).join("");
-  bar.innerHTML = `<div class="mixer-out-tray">${chips}</div>`;
 }
 
 async function setAudioOutput(id) {
   if (!id) return;
   const bar = $("audioOutputBar");
+  const sh = $("audioMixerSheet");
   if (bar) bar.dataset.sig = "";
+  if (sh) sh.classList.remove("picking-output");
   try {
     const res = await fetch("/api/audio/output", {
       method: "POST",
