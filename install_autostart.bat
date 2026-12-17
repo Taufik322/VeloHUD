@@ -26,7 +26,7 @@ if "%PYW%"=="" (
 
 echo [1/2] Registering Scheduled Task "VeloHUDAutoStart" (Run Highest)...
 powershell -NoProfile -Command ^
-  "$action = New-ScheduledTaskAction -Execute '%PYW%' -Argument '\"%~dp0server.py\"' -WorkingDirectory '%~dp0'; " ^
+  "$action = New-ScheduledTaskAction -Execute '%PYW%' -Argument '\"%~dp0app\server.py\"' -WorkingDirectory '%~dp0'; " ^
   "$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; " ^
   "$principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest; " ^
   "$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1); " ^

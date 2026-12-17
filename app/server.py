@@ -24,6 +24,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
 try:
     from osd import OSD
 except Exception:
@@ -35,7 +39,6 @@ except Exception:
 HOST = "0.0.0.0"
 PORT = 8780
 HTTPS_PORT = 8781
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FLT_SENTINEL = 1e30
 _LAST_METRICS_REQ: float = time.monotonic()
 
@@ -2337,7 +2340,15 @@ def get_fast_snapshot() -> dict:
 
 
 threading.Thread(target=_snapshot_worker, daemon=True).start()
-SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
+CONFIG_DIR = os.path.join(BASE_DIR, "config")
+os.makedirs(CONFIG_DIR, exist_ok=True)
+SETTINGS_PATH = os.path.join(CONFIG_DIR, "settings.json")
+_LEGACY_SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
+if os.path.isfile(_LEGACY_SETTINGS_PATH) and not os.path.isfile(SETTINGS_PATH):
+    try:
+        os.replace(_LEGACY_SETTINGS_PATH, SETTINGS_PATH)
+    except OSError:
+        pass
 _SETTINGS_CACHE: dict | None = None
 _SETTINGS_REV: int = int(time.time())
 DEFAULT_SETTINGS = {
@@ -3600,16 +3611,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.write(data)
                 return
         if path in ("/", "/dash", "/dash/", "/index.html", "/settings", "/settings.html", "/cam", "/cam.html", "/cam-view", "/cam-view.html"):
-            if path == "/settings":
-                fname = "settings.html"
+            if path in ("/settings", "/settings.html"):
+                fname = os.path.join("pages", "settings.html")
             elif path in ("/cam", "/cam.html"):
                 fname = os.path.join("pages", "cam.html")
             elif path in ("/cam-view", "/cam-view.html"):
                 fname = os.path.join("pages", "cam-view.html")
             elif path in ("/", "/dash", "/dash/", "/index.html"):
-                fname = "index.html"
+                fname = os.path.join("pages", "index.html")
             else:
-                fname = path.lstrip("/")
+                fname = os.path.join("pages", path.lstrip("/"))
             file_path = os.path.join(BASE_DIR, fname)
             if os.path.exists(file_path):
                 with open(file_path, "rb") as f:

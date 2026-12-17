@@ -27,7 +27,7 @@ if exist "%~dp0osd\osd_host_new.exe" move /y "%~dp0osd\osd_host_new.exe" "%~dp0o
 if exist "%~dp0osd\tray_host_new.exe" move /y "%~dp0osd\tray_host_new.exe" "%~dp0osd\tray_host.exe" >nul 2>&1
 
 echo [START] Starting VeloHUD Server (Administrator)...
-start "" /b pythonw "%~dp0server.py"
+start "" /b pythonw "%~dp0app\server.py"
 timeout /t 2 /nobreak >nul
 
 echo.

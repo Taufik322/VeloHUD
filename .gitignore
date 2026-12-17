@@ -13,6 +13,8 @@ __pycache__/
 # Personal local settings & uploaded icons
 settings.json
 settings.*.bak.json
+config/settings.json
+config/settings.*.bak.json
 assets/uploads/
 
 # Compiled binaries & third-party hardware monitor binaries
