@@ -112,13 +112,12 @@ function setVu(id, pct) {
 }
 
 const hist = { gpu: [], cpu: [], ram: [], netDown: [], netUp: [], d0W: [], d0R: [], d1W: [], d1R: [] };
-const IS_PY_API = location.port === "8780" || location.port === "8781" || location.protocol === "https:" || location.hostname.endsWith(".trycloudflare.com") || location.pathname === "/" || location.pathname === "/dash";
-const API_URL = IS_PY_API ? "/api/metrics" : "api.php";
-const SETTINGS_URL = IS_PY_API ? "/api/settings" : "api.php?action=settings";
-const FAN_URL = IS_PY_API ? "/api/fan" : "api.php?action=fan";
-const PWR_URL = IS_PY_API ? "/api/power" : "api.php?action=power";
-const LAUNCH_URL = IS_PY_API ? "/api/launch" : "api.php?action=launch";
-const ICON_URL = IS_PY_API ? "/api/icon?id=" : "api.php?action=icon&id=";
+const API_URL = "/api/metrics";
+const SETTINGS_URL = "/api/settings";
+const FAN_URL = "/api/fan";
+const PWR_URL = "/api/power";
+const LAUNCH_URL = "/api/launch";
+const ICON_URL = "/api/icon?id=";
 
 const SC_ICONS = {
   globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
@@ -241,9 +240,7 @@ async function launchShortcut(id, btn) {
     btn.classList.add("sc-busy");
   }
   try {
-    const res = IS_PY_API
-      ? await fetch(LAUNCH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })
-      : await fetch(LAUNCH_URL + "&id=" + encodeURIComponent(id) + "&t=" + Date.now(), { cache: "no-store" });
+    const res = await fetch(LAUNCH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
     const j = await res.json();
     if (j && j.ok) {
       if (btn) { btn.classList.remove("sc-busy"); btn.classList.add("sc-ok"); if (pill) pill.textContent = "✓ OPENED"; }
@@ -275,9 +272,7 @@ async function setPowerPlan(plan) {
   pwrLockUntil = Date.now() + 3000;
   renderPowerCard(plan);
   try {
-    const res = IS_PY_API
-      ? await fetch(PWR_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) })
-      : await fetch(PWR_URL + "&plan=" + encodeURIComponent(plan) + "&t=" + Date.now(), { cache: "no-store" });
+    const res = await fetch(PWR_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
     const j = await res.json();
     if (seq === pwrReqSeq && j && j.power_plan) {
       pwrLockUntil = Date.now() + 1500;
@@ -303,9 +298,7 @@ async function setFanMode(mode) {
   fanLockUntil = Date.now() + 3000;
   renderFanCard(mode);
   try {
-    const res = IS_PY_API
-      ? await fetch(FAN_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode }) })
-      : await fetch(FAN_URL + "&mode=" + encodeURIComponent(mode) + "&t=" + Date.now(), { cache: "no-store" });
+    const res = await fetch(FAN_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode }) });
     const j = await res.json();
     if (seq === fanReqSeq && j && j.fan_mode) {
       fanLockUntil = Date.now() + 1500;
@@ -314,7 +307,7 @@ async function setFanMode(mode) {
   } catch (e) { }
 }
 
-const CTRL_URL = IS_PY_API ? "/api/control" : "api.php?action=control";
+const CTRL_URL = "/api/control";
 let ctrlLockUntil = 0, curVolVal = 50, curBrightVal = 50, curMuted = false, curMicMuted = false, curNightLight = false;
 
 function setMonitorPage(idx) {
@@ -389,13 +382,11 @@ function renderControls(c) {
 async function sendControl(type, value, cmd) {
   ctrlLockUntil = Date.now() + 2800;
   try {
-    const res = IS_PY_API
-      ? await fetch(CTRL_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, value, action: cmd || "" }),
-      })
-      : await fetch(`${CTRL_URL}&type=${encodeURIComponent(type)}&value=${encodeURIComponent(value ?? "")}&cmd=${encodeURIComponent(cmd || "")}&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(CTRL_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, value, action: cmd || "" }),
+    });
     const j = await res.json();
     if (j && j.controls) {
       ctrlLockUntil = Date.now() + 1500;

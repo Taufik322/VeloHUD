@@ -189,7 +189,7 @@ namespace VeloHudTray
             Thread.Sleep(700);
             try
             {
-                string srv = Path.Combine(_dashDir, "server.py");
+                string srv = Path.Combine(_dashDir, "app", "server.py");
                 string pyw = FindPythonw();
                 Process.Start(new ProcessStartInfo(pyw, "\"" + srv + "\"")
                 {

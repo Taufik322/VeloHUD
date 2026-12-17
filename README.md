@@ -35,15 +35,12 @@
 
 | Path | Description |
 | :--- | :--- |
-| `server.py` | Local HTTP (`:8780`) & HTTPS (`:8781`) telemetry, SSE lock stream, audio mixer & webcam server |
-| `index.html` | Pure OLED mobile HUD dashboard & Standby Lockscreen PWA |
-| `settings.html` | **VeloHUD Studio** desktop command center & visual layout editor |
-| `assets/js/dashboard.js` | Real-time telemetry renderer, Control Center v5 & SSE lock client |
-| `assets/js/lock_cat.js` | Zero-dependency 2D vector kawaii lockscreen cat engine |
-| `assets/js/settings.js` | Drag-and-drop layout builder, shortcut editor & Themes Studio logic |
-| `osd/osd_host.cs` | 144Hz native C# WPF GPU OSD overlay |
-| `osd/tray_host.cs` | Windows System Tray host for quick start/restart & Studio shortcut |
-| `settings.example.json` | Sample layout & theme configuration (`settings.json` is gitignored per machine) |
+| `*.bat` | Root launcher scripts (`setup`, `start_dashboard`, `stop_dashboard`, `install_autostart`, `uninstall_autostart`) |
+| `app/server.py` | Local HTTP (`:8780`) & HTTPS (`:8781`) telemetry, SSE lock stream, audio mixer & webcam server |
+| `pages/` | HTML views: `index.html` (HUD & Lockscreen PWA), `settings.html` (VeloHUD Studio), `cam.html`, `cam-view.html` |
+| `assets/` | Frontend CSS, JS (`dashboard.js`, `lock_cat.js`, `settings.js`), PWA icons & user uploads |
+| `config/settings.example.json` | Sample layout & theme configuration (`config/settings.json` is gitignored per machine) |
+| `osd/` | Native Windows helpers: 144Hz WPF GPU OSD (`osd_host.cs`), System Tray (`tray_host.cs`), and fan control |
 
 ---
 
