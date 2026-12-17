@@ -242,7 +242,7 @@
   "lock_font": "saira",
   "lock_italic": true,
   "ui_template": "pure",
-  "device_model": "iphone16",
+  "device_model": "auto",
   "layouts_by_template": {},
   "saved_grid_presets": [],
   "card_inner_order": {},

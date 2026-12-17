@@ -220,8 +220,12 @@
               </div>
               <span class="bar-sep"></span>
               <div class="pill-group" id="deviceModelGroup">
-                <button class="pill-opt active" id="devIp16" onclick="setDeviceModel('iphone16')">iPhone 16</button>
-                <button class="pill-opt" id="devIpx" onclick="setDeviceModel('iphonex')">iPhone X</button>
+                <select class="dev-select" id="devModelSel" onchange="setDeviceModel(this.value)" title="Target device frame &amp; safe-area">
+                  <option value="auto">Universal / Android</option>
+                  <option value="iphone16">iPhone (Dynamic Island)</option>
+                  <option value="iphonex">iPhone (Notch)</option>
+                  <option value="tablet">Tablet / Mini Display</option>
+                </select>
               </div>
               <span class="bar-sep"></span>
               <div class="pill-group" id="monPresetsGroup">
@@ -446,8 +450,12 @@
               </div>
               <span class="bar-sep"></span>
               <div class="pill-group">
-                <button class="pill-opt active" id="scDevIp16" onclick="setDeviceModel('iphone16')">iPhone 16</button>
-                <button class="pill-opt" id="scDevIpx" onclick="setDeviceModel('iphonex')">iPhone X</button>
+                <select class="dev-select" id="scDevModelSel" onchange="setDeviceModel(this.value)" title="Target device frame &amp; safe-area">
+                  <option value="auto">Universal / Android</option>
+                  <option value="iphone16">iPhone (Dynamic Island)</option>
+                  <option value="iphonex">iPhone (Notch)</option>
+                  <option value="tablet">Tablet / Mini Display</option>
+                </select>
               </div>
               <span class="bar-sep"></span>
               <button class="btn-ghost-sm" onclick="autoArrangeShortcuts()">Auto-Fit</button>

@@ -2464,6 +2464,16 @@ body[data-theme="acidlime"] .hero-temp.t-hot {
   body.dev-iphonex .hud {
     padding: 5px 2px 5px max(48px, calc(env(safe-area-inset-left, 0px) + 8px));
   }
+
+  body.dev-auto .hud,
+  body.dev-tablet .hud {
+    padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  }
+
+  body.dev-auto .notch-ear,
+  body.dev-tablet .notch-ear {
+    display: none;
+  }
 }
 
 @media (orientation: portrait) {
@@ -2491,6 +2501,16 @@ body[data-theme="acidlime"] .hero-temp.t-hot {
 
   body.dev-iphonex .mon-dots {
     bottom: 3px;
+  }
+
+  body.dev-auto .hud,
+  body.dev-tablet .hud {
+    padding: max(10px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  }
+
+  body.dev-auto .mon-dots,
+  body.dev-tablet .mon-dots {
+    bottom: 4px;
   }
 
   .cockpit {
