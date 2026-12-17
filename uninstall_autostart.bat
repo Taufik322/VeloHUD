@@ -8,8 +8,9 @@ if %errorlevel% neq 0 (
     exit /b
 )
 
-schtasks /delete /tn "MSIDashAutoStart" /f
+schtasks /delete /tn "VeloHUDAutoStart" /f >nul 2>&1
+schtasks /delete /tn "MSIDashAutoStart" /f >nul 2>&1
 echo.
-echo [OK] Auto-Start MSIDashAutoStart telah dihapus.
+echo [OK] Auto-Start VeloHUD telah dihapus.
 echo.
 pause

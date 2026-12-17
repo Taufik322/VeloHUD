@@ -24,18 +24,18 @@ if "%PYW%"=="" (
     )
 )
 
-echo [1/2] Mendaftarkan Task Scheduler "MSIDashAutoStart" (Run Highest)...
+echo [1/2] Mendaftarkan Task Scheduler "VeloHUDAutoStart" (Run Highest)...
 powershell -NoProfile -Command ^
   "$action = New-ScheduledTaskAction -Execute '%PYW%' -Argument '\"%~dp0server.py\"' -WorkingDirectory '%~dp0'; " ^
   "$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; " ^
   "$principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest; " ^
   "$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1); " ^
-  "Register-ScheduledTask -TaskName 'MSIDashAutoStart' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null; " ^
-  "Write-Host '  [OK] Task MSIDashAutoStart berhasil terdaftar!'"
+  "Register-ScheduledTask -TaskName 'VeloHUDAutoStart' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null; " ^
+  "Write-Host '  [OK] Task VeloHUDAutoStart berhasil terdaftar!'"
 
 echo.
 echo [2/2] Menjalankan server sekarang melalui Task Scheduler...
-schtasks /run /tn "MSIDashAutoStart" >nul 2>&1
+schtasks /run /tn "VeloHUDAutoStart" >nul 2>&1
 timeout /t 2 /nobreak >nul
 
 echo.

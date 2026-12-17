@@ -1,4 +1,4 @@
-"""Lightweight MSI Afterburner + Windows system telemetry HTTP server."""
+"""VeloHUD — Lightweight Windows system telemetry, control deck & webcam HTTP/HTTPS server."""
 
 import base64
 import csv
@@ -2942,7 +2942,7 @@ def _start_power_event_listener() -> None:
 
             _PWR_WNDPROC_REF = WNDPROC(_wndproc)
             hinst = k32.GetModuleHandleW(None)
-            cls_name = f"MSIDashPwrHook_{os.getpid()}"
+            cls_name = f"VeloHUDPwrHook_{os.getpid()}"
             wc = _WNDCLASSEXW()
             wc.cbSize = ctypes.sizeof(_WNDCLASSEXW)
             wc.lpfnWndProc = _PWR_WNDPROC_REF
@@ -2950,7 +2950,7 @@ def _start_power_event_listener() -> None:
             wc.lpszClassName = cls_name
             u32.RegisterClassExW(ctypes.byref(wc))
             # Top-level hidden window (NOT HWND_MESSAGE, because WM_POWERBROADCAST & WM_ENDSESSION require top-level)
-            hwnd = u32.CreateWindowExW(0, cls_name, "MSIDashPwrHook", 0, 0, 0, 0, 0, None, None, hinst, None)
+            hwnd = u32.CreateWindowExW(0, cls_name, "VeloHUDPwrHook", 0, 0, 0, 0, 0, None, None, hinst, None)
             if not hwnd:
                 return
             m = _MSG()
@@ -3529,7 +3529,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     data = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/x-x509-ca-cert")
-                self.send_header("Content-Disposition", 'attachment; filename="MSI-Dashboard-CA.crt"')
+                self.send_header("Content-Disposition", 'attachment; filename="VeloHUD-CA.crt"')
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
@@ -3652,7 +3652,7 @@ if __name__ == "__main__":
     except Exception:
         pass
     server = ResilientHTTPServer((HOST, PORT), DashboardHandler)
-    print(f"MSI Telemetry Server listening on http://{HOST}:{PORT}")
+    print(f"VeloHUD Server listening on http://{HOST}:{PORT}")
     try:
         # Sync persisted OSD style to osd_host.exe & launch native System Tray icon
         def _sync_osd_style():
@@ -3740,7 +3740,7 @@ if __name__ == "__main__":
             ctx.load_cert_chain(certfile=cert_file, keyfile=key_file)
             https_server.socket = ctx.wrap_socket(https_server.socket, server_side=True)
             threading.Thread(target=https_server.serve_forever, daemon=True).start()
-            print(f"MSI Telemetry HTTPS Server listening on https://{HOST}:{HTTPS_PORT}")
+            print(f"VeloHUD HTTPS Server listening on https://{HOST}:{HTTPS_PORT}")
         except Exception as exc:
             print(f"HTTPS disabled: {exc}")
             https_server = None

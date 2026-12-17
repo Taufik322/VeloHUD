@@ -4093,7 +4093,7 @@ video.cam-bg-keeper {
   color: var(--red, #c8ff2e);
 }
 
-/* Lockscreen Font Variants + Italic/Normal Toggle (MSI Studio -> Themes) */
+/* Lockscreen Font Variants + Italic/Normal Toggle (VeloHUD Studio -> Themes) */
 .pc-lock-overlay[data-lock-italic="0"] .pc-lock-time,
 .pc-lock-overlay[data-lock-italic="0"] .pc-lock-date {
   font-style: normal !important;
@@ -4263,7 +4263,7 @@ video.cam-bg-keeper {
   letter-spacing: -0.04em;
 }
 
-/* === CONTROL CENTER v5 (PURE OLED STUDIO COMMAND DECK — 12x6 / 6x12 MSI STUDIO SYNCED) === */
+/* === CONTROL CENTER v5 (PURE OLED STUDIO COMMAND DECK — 12x6 / 6x12 VELOHUD STUDIO SYNCED) === */
 #ctrlCockpit.cc-v5 {
   width: 100%;
   height: 100%;
@@ -4286,7 +4286,7 @@ video.cam-bg-keeper {
   }
 }
 
-/* Adaptive shape helpers when user resizes cards in MSI Studio */
+/* Adaptive shape helpers when user resizes cards in VeloHUD Studio */
 .cc5-sys.is-grid2 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));

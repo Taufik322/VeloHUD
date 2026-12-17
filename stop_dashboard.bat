@@ -15,7 +15,7 @@ echo   Menghentikan Semua Service VeloHUD
 echo ============================================================
 echo.
 
-echo [1/3] Menghentikan MSI Telemetry Server ^(port 8780 / 8781^)...
+echo [1/3] Menghentikan VeloHUD Server ^(port 8780 / 8781^)...
 set "FOUND_SRV=0"
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":8780 " ^| findstr "LISTENING"') do (
     set "FOUND_SRV=1"
