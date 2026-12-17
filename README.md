@@ -87,9 +87,17 @@ VeloHUD works out of the box after running `setup.bat`, and you can install thes
 
 ---
 
-## Compiling Native C# Helpers
+## Compiling Native C# Helpers *(For Developers)*
+
+> `setup.bat` compiles `osd_host.exe` and `tray_host.exe` automatically during first-time setup. You only need these commands if you modify the `.cs` source files manually.
 
 ```powershell
 $wpf = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF"
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /optimize+ /out:osd\osd_host.exe /r:"$wpf\PresentationCore.dll" /r:"$wpf\PresentationFramework.dll" /r:"$wpf\WindowsBase.dll" /r:"System.Xaml.dll" osd\osd_host.cs
+$csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+
+# 144Hz GPU WPF OSD
+& $csc /nologo /target:winexe /optimize+ /out:osd\osd_host.exe /r:"$wpf\PresentationCore.dll" /r:"$wpf\PresentationFramework.dll" /r:"$wpf\WindowsBase.dll" /r:"System.Xaml.dll" osd\osd_host.cs
+
+# Dark Rounded System Tray Host
+& $csc /nologo /target:winexe /optimize+ /out:osd\tray_host.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll osd\tray_host.cs
 ```
