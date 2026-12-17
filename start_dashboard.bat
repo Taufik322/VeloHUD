@@ -1,5 +1,5 @@
 @echo off
-title MSI Telemetry Collector
+title VeloHUD Server
 cd /d "%~dp0"
 
 :: Auto-elevate ke Administrator (dibutuhkan untuk NVML kontrol kipas GPU RTX)
@@ -12,7 +12,7 @@ if %errorlevel% neq 0 (
 
 netstat -ano | findstr ":8780 " | findstr "LISTENING" >nul
 if %errorlevel%==0 (
-    echo [RESTART] Menghentikan MSI Telemetry Server lama...
+    echo [RESTART] Menghentikan VeloHUD Server lama...
     for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":8780 " ^| findstr "LISTENING"') do (
         taskkill /f /t /pid %%P >nul 2>&1
     )
@@ -24,7 +24,7 @@ if %errorlevel%==0 (
 )
 if exist "%~dp0osd\osd_host_new.exe" move /y "%~dp0osd\osd_host_new.exe" "%~dp0osd\osd_host.exe" >nul 2>&1
 
-echo [START] Menjalankan MSI Telemetry Server ^(Administrator^)...
+echo [START] Menjalankan VeloHUD Server ^(Administrator^)...
 start "" /b pythonw "%~dp0server.py"
 timeout /t 2 /nobreak >nul
 

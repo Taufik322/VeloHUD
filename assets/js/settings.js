@@ -30,7 +30,7 @@ const UI_TEMPLATES = {
 };
 
 const THEMES = {
-  msi: { label: "MSI", dots: ["#ff1e38", "#00e5ff", "#b469ff"] },
+  msi: { label: "Crimson", dots: ["#ff1e38", "#00e5ff", "#b469ff"] },
   cyberpunk: { label: "Cyberpunk", dots: ["#ff2a85", "#00f0ff", "#facc15"] },
   emerald: { label: "Emerald", dots: ["#00ffa3", "#00d4aa", "#a3e635"] },
   arctic: { label: "Arctic", dots: ["#60a5fa", "#22d3ee", "#818cf8"] },
@@ -2001,7 +2001,7 @@ function exportConfig() {
   const payload = buildSettingsPayload();
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-  a.download = "msi-dashboard-settings.json";
+  a.download = "velohud-settings.json";
   a.click();
 }
 

@@ -2628,7 +2628,7 @@ body {
 .tp-split i.a { background: linear-gradient(90deg, var(--tc1, #ff1e38), transparent); }
 .tp-split i.b { background: linear-gradient(90deg, var(--tc2, #00e5ff), transparent); }
 
-/* === MSI STUDIO 2.0: MACOS / LINEAR SIDEBAR SHELL & WIDE GALLERIES === */
+/* === VELOHUD STUDIO 2.0: MACOS / LINEAR SIDEBAR SHELL & WIDE GALLERIES === */
 body.studio-shell {
   display: flex !important;
   flex-direction: row !important;

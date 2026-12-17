@@ -1119,7 +1119,7 @@ function applySettings(cfg) {
   vis("disk0Spark", _vis.disk0Panel && allG && dStyle !== "text", "block");
   vis("disk1Spark", _vis.disk1Panel && allG && dStyle !== "text", "block");
 
-  // Control Center v5 synced 1-to-1 with MSI Studio ctrl_layout (12x6 Landscape / 6x12 Portrait)
+  // Control Center v5 synced 1-to-1 with VeloHUD Studio ctrl_layout (12x6 Landscape / 6x12 Portrait)
   const activeCtrlLayout = (isLand ? cfg.ctrl_layout : (cfg.ctrl_layout_portrait || cfg.ctrl_layout)) || {};
   const fbCtrlMap = isLand ? FALLBACK_CTRL_LAND : FALLBACK_CTRL_PORT;
   const ctrlMap = [
@@ -1726,7 +1726,7 @@ function updatePcLock(locked, reason) {
         if (_vis.sysInfoTxt) {
           const sys = d.system || {};
           const upH = Math.floor((sys.uptime_sec || 0) / 3600);
-          setTxt("sysInfoTxt", `${sys.hostname || "MSI"} • ${upH}h`);
+          setTxt("sysInfoTxt", `${sys.hostname || "VeloHUD"} • ${upH}h`);
         }
       }
     }

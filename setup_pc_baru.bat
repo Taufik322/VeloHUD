@@ -49,8 +49,10 @@ echo.
 echo [3/5] Membuka Windows Firewall untuk port 8780 (HTTP) ^& 8781 (HTTPS)...
 netsh advfirewall firewall delete rule name="MSI Dashboard HTTP (8780)" >nul 2>&1
 netsh advfirewall firewall delete rule name="MSI Dashboard HTTPS (8781)" >nul 2>&1
-netsh advfirewall firewall add rule name="MSI Dashboard HTTP (8780)" dir=in action=allow protocol=TCP localport=8780 >nul
-netsh advfirewall firewall add rule name="MSI Dashboard HTTPS (8781)" dir=in action=allow protocol=TCP localport=8781 >nul
+netsh advfirewall firewall delete rule name="VeloHUD HTTP (8780)" >nul 2>&1
+netsh advfirewall firewall delete rule name="VeloHUD HTTPS (8781)" >nul 2>&1
+netsh advfirewall firewall add rule name="VeloHUD HTTP (8780)" dir=in action=allow protocol=TCP localport=8780 >nul
+netsh advfirewall firewall add rule name="VeloHUD HTTPS (8781)" dir=in action=allow protocol=TCP localport=8781 >nul
 echo   [OK] Firewall port 8780 ^& 8781 dibuka.
 
 :: [4/5] Cek OpenSSL (untuk auto-generate sertifikat HTTPS sesuai IP PC baru) & OSD Host
@@ -83,7 +85,7 @@ if not exist "%~dp0osd\osd_host.exe" (
 
 :: [5/5] Jalankan Server & tampilkan alamat akses
 echo.
-echo [5/5] Menjalankan MSI Telemetry Server ^(auto-detect Power Plan ^& IP HTTPS^)...
+echo [5/5] Menjalankan VeloHUD Server ^(auto-detect Power Plan ^& IP HTTPS^)...
 powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'python%' AND CommandLine like '%server.py%'\" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
 timeout /t 1 /nobreak >nul
 start "" /b pythonw "%~dp0server.py"
