@@ -1,0 +1,100 @@
+@echo off
+title VeloHUD - First-Time PC Setup
+setlocal enabledelayedexpansion
+cd /d "%~dp0"
+
+:: Auto-elevate to Administrator (required to open Windows Firewall ports 8780 & 8781)
+net session >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [INFO] Requesting Administrator privileges for firewall setup...
+    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+    exit /b
+)
+
+echo ============================================================
+echo   VeloHUD - First-Time PC Setup
+echo ============================================================
+echo.
+
+echo [1/5] Checking Python 3...
+where python >nul 2>&1
+if %errorlevel% neq 0 (
+    echo   [!] Python 3 not found. Installing via winget...
+    winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
+    if %errorlevel% neq 0 (
+        echo   [ERROR] Automatic install failed. Please install Python 3 manually from https://www.python.org/downloads/
+        echo           Make sure "Add python.exe to PATH" is checked, then re-run setup.bat.
+        pause
+        exit /b 1
+    )
+    echo   [OK] Python installed. Close this window and re-run setup.bat so PATH refreshes.
+    pause
+    exit /b 0
+)
+for /f "delims=" %%v in ('python --version 2^>^&1') do echo   [OK] Found %%v.
+
+echo.
+echo [2/5] Installing Python dependencies (psutil, pillow, numpy, pyvirtualcam)...
+python -m pip install --upgrade psutil pillow numpy pyvirtualcam
+if %errorlevel% neq 0 (
+    echo   [WARN] pip reported warnings. Verify your internet connection.
+) else (
+    echo   [OK] Python dependencies ready.
+)
+
+echo.
+echo [3/5] Opening Windows Firewall ports 8780 (HTTP) ^& 8781 (HTTPS)...
+netsh advfirewall firewall delete rule name="MSI Dashboard HTTP (8780)" >nul 2>&1
+netsh advfirewall firewall delete rule name="MSI Dashboard HTTPS (8781)" >nul 2>&1
+netsh advfirewall firewall delete rule name="VeloHUD HTTP (8780)" >nul 2>&1
+netsh advfirewall firewall delete rule name="VeloHUD HTTPS (8781)" >nul 2>&1
+netsh advfirewall firewall add rule name="VeloHUD HTTP (8780)" dir=in action=allow protocol=TCP localport=8780 >nul
+netsh advfirewall firewall add rule name="VeloHUD HTTPS (8781)" dir=in action=allow protocol=TCP localport=8781 >nul
+echo   [OK] Firewall rules added for ports 8780 ^& 8781.
+
+echo.
+echo [4/5] Checking OpenSSL ^& Native OSD Host...
+set "HAS_OPENSSL=0"
+where openssl >nul 2>&1 && set "HAS_OPENSSL=1"
+if exist "C:\xampp\apache\bin\openssl.exe" set "HAS_OPENSSL=1"
+if exist "C:\Program Files\Git\usr\bin\openssl.exe" set "HAS_OPENSSL=1"
+if "%HAS_OPENSSL%"=="1" (
+    echo   [OK] OpenSSL detected (local HTTPS certificate will auto-generate for this PC's LAN IP).
+) else (
+    echo   [WARN] OpenSSL not found in PATH / Git / XAMPP.
+    echo          Install Git for Windows or OpenSSL to enable automatic local HTTPS certificates.
+)
+
+if not exist "%~dp0osd\osd_host.exe" (
+    if exist "%~dp0osd\osd_host.cs" (
+        echo   [BUILD] Compiling osd\osd_host.exe...
+        set "CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+        set "WPF=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF"
+        if exist "!CSC!" (
+            "!CSC!" /nologo /target:winexe /optimize+ /out:"%~dp0osd\osd_host.exe" /r:"!WPF!\PresentationFramework.dll" /r:"!WPF!\PresentationCore.dll" /r:"!WPF!\WindowsBase.dll" /r:"System.Xaml.dll" "%~dp0osd\osd_host.cs"
+            echo   [OK] Compiled osd\osd_host.exe.
+        )
+    )
+) else (
+    echo   [OK] osd\osd_host.exe ready.
+)
+
+echo.
+echo [5/5] Starting VeloHUD Server...
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'python%' AND CommandLine like '%server.py%'\" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
+timeout /t 1 /nobreak >nul
+start "" /b pythonw "%~dp0server.py"
+timeout /t 2 /nobreak >nul
+
+echo.
+echo ============================================================
+echo   SETUP COMPLETE! VeloHUD is ready:
+echo ============================================================
+powershell -NoProfile -Command "$ip = $null; try { $ip = (Find-NetRoute -RemoteIPAddress '8.8.8.8' -ErrorAction Stop | Select-Object -First 1).IPAddress } catch {}; if (-not $ip) { $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|VirtualBox|VMware|vEthernet|WSL|Hyper-V|Bluetooth' -and $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '192.168.56.1' } | Select-Object -First 1).IPAddress }; if (-not $ip) { $ip = '127.0.0.1' }; Write-Host ('  VeloHUD Studio (PC) : http://127.0.0.1:8780/settings.html'); Write-Host ('  HUD HTTPS (Phone)   : https://' + $ip + ':8781/dash'); Write-Host ('  HUD HTTP  (Phone)   : http://' + $ip + ':8780/dash'); Write-Host ('  Local CA Cert       : http://' + $ip + ':8780/ca.crt')"
+echo.
+echo Optional tips:
+echo  - Install MSI Afterburner for detailed CPU/GPU thermal telemetry.
+echo  - Install OBS Studio if you want to route the iPhone camera to OBS Virtual Camera.
+echo  - Next time, just run start_dashboard.bat (or install_autostart.bat for logon auto-start).
+echo.
+pause

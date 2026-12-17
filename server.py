@@ -2811,7 +2811,7 @@ def kill_process_target(pid: int | None = None, name: str | None = None) -> tupl
                 pass
         with _PROC_CACHE_LOCK:
             _PROC_LAST_TS = 0.0
-        return (killed > 0), (f"Killed {name} ({killed} proc)" if killed > 0 else f"Gagal kill {name}")
+        return (killed > 0), (f"Killed {name} ({killed} proc)" if killed > 0 else f"Failed to terminate {name}")
 
     try:
         pid_i = int(pid)
@@ -3182,7 +3182,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         f.write(icon_data)
                     self._send_json(200, {"ok": True, "url": f"assets/uploads/{fname}", "size": len(icon_data)})
                     return
-                self._send_json(404, {"ok": False, "error": "Ikon tidak ditemukan" + (f" ({'; '.join(dbg)})" if dbg else "")})
+                self._send_json(404, {"ok": False, "error": "Icon not found" + (f" ({'; '.join(dbg)})" if dbg else "")})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)})
             return

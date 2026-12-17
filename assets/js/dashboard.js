@@ -695,7 +695,7 @@ async function fetchAudioSessions() {
     const sess = (d && Array.isArray(d.sessions)) ? d.sessions : [];
     if (!sess.length) {
       list.dataset.sig = "";
-      list.innerHTML = `<div class="mixer-empty">Tidak ada aplikasi audio aktif.</div>`;
+      list.innerHTML = `<div class="mixer-empty">No active audio apps.</div>`;
       return;
     }
 
@@ -845,7 +845,7 @@ async function fetchAudioSessions() {
       });
     });
   } catch (_) {
-    list.innerHTML = `<div class="mixer-empty">Gagal memuat audio mixer.</div>`;
+    list.innerHTML = `<div class="mixer-empty">Failed to load audio mixer.</div>`;
   }
 }
 
@@ -1407,7 +1407,7 @@ async function fetchMetrics() {
       // Stay on Lockscreen ONLY if Windows explicitly notified Sleep/Shutdown before disconnecting
       const isPowerStandby = _pcLocked && (_pcLockReason === "sleep" || _pcLockReason === "shutdown");
       if (!isPowerStandby) {
-        if (window._dashShowOffline) window._dashShowOffline("SERVICE OFFLINE", "Service dashboard berhenti atau PC tidak merespons. Menunggu koneksi ulang...");
+        if (window._dashShowOffline) window._dashShowOffline("SERVICE OFFLINE", "VeloHUD server stopped or PC is not responding. Waiting to reconnect...");
       }
     }
   } finally {
@@ -2034,7 +2034,7 @@ function updatePcLock(locked, reason) {
     async function startCam() {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          alert("Buka Dashboard lewat HTTPS (:8781) untuk mengaktifkan kamera iPhone.");
+          alert("Open VeloHUD over HTTPS (:8781) to enable the iPhone camera.");
           return;
         }
         if (cfgSheet) cfgSheet.classList.remove("show");
@@ -2052,7 +2052,7 @@ function updatePcLock(locked, reason) {
         syncBgKeeper();
       } catch (err) {
         setStat("", "CAM ERROR");
-        alert("Gagal membuka kamera: " + err.message);
+        alert("Failed to open camera: " + err.message);
       }
     }
 
@@ -2227,7 +2227,7 @@ function updatePcLock(locked, reason) {
     const box = $("procList");
     if (!box) return;
     if (!Array.isArray(list) || !list.length) {
-      box.innerHTML = `<div class="proc-empty">Tidak ada proses ditemukan</div>`;
+      box.innerHTML = `<div class="proc-empty">No processes found</div>`;
       return;
     }
     const prevScroll = box.scrollTop;
@@ -2340,7 +2340,7 @@ function updatePcLock(locked, reason) {
         showProcToast(d.detail || `Killed ${exeName}`, false);
         if (Array.isArray(d.procs)) renderProcs(d.procs, d.summary);
       } else {
-        showProcToast(d.detail || d.error || "Gagal kill", true);
+        showProcToast(d.detail || d.error || "Failed to terminate process", true);
         if (row) row.classList.remove("killing");
         if (btn) { btn.disabled = false; btn.textContent = "KILL"; }
       }

@@ -49,7 +49,7 @@
 
 ## Quick Start (Windows)
 
-1. **First-time PC setup** — Run `setup_pc_baru.bat` to install Python dependencies and configure firewall/HTTPS certificates.
+1. **First-time PC setup** — Run `setup.bat` to install Python dependencies and configure Windows Firewall rules & HTTPS certificates.
 2. **Start VeloHUD** — Run `start_dashboard.bat` to launch the HTTP (`:8780`) & HTTPS (`:8781`) servers, native OSD, and System Tray host.
 3. **Open VeloHUD Studio (PC):**
    ```text

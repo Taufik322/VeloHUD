@@ -152,20 +152,20 @@
     <div class="preview-wrap" id="previewWrap">
       <img id="mjpeg" alt="Live Camera Stream">
       <div class="empty-state" id="emptyState">
-        <h2>Menunggu Kamera iPhone</h2>
-        <p>Scan QR code di sebelah kanan dengan iPhone, lalu tekan <b>START CAM</b>. Video akan langsung tampil di sini dan otomatis masuk ke <b>OBS Virtual Camera</b>.</p>
+        <h2>Waiting for iPhone Camera</h2>
+        <p>Scan the QR code on the right with your iPhone, then tap <b>START CAM</b>. Video appears here and routes automatically to <b>OBS Virtual Camera</b>.</p>
       </div>
     </div>
 
     <aside class="sidebar">
       <div class="card">
-        <h3>1. Buka di iPhone (HTTPS)</h3>
+        <h3>1. Open on iPhone (HTTPS)</h3>
         <div class="qr-box"><img id="qrImg" alt="QR Code"></div>
         <div class="url-box" id="phoneUrl">https://192.168.100.22:8781/dash#cam</div>
         <div class="btn-row">
           <button class="btn" id="btnCopy">Copy URL</button>
         </div>
-        <div class="hint">Pertama kali buka di Safari iPhone: jika muncul peringatan sertifikat lokal, klik <b>Show Details → Visit this website</b>.</div>
+        <div class="hint">First time opening on iPhone Safari: if a local certificate warning appears, tap <b>Show Details &rarr; Visit this website</b>.</div>
       </div>
 
       <div class="card">
@@ -183,7 +183,7 @@
           <button class="btn danger" id="btnStop">Stop Stream</button>
         </div>
         <div class="err" id="vcamErr"></div>
-        <div class="hint">Di Zoom, Google Meet, Discord, WhatsApp, atau Windows Camera, pilih kamera <b>OBS Virtual Camera</b> (tidak perlu buka aplikasi OBS).</div>
+        <div class="hint">In Zoom, Google Meet, Discord, WhatsApp, or Windows Camera, select <b>OBS Virtual Camera</b> (OBS does not need to be open).</div>
       </div>
     </aside>
   </main>

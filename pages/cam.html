@@ -205,8 +205,8 @@
   <div class="notice" id="httpsNotice">
     <div class="notice-card">
       <h2>HTTPS Diperlukan di iPhone</h2>
-      <p>Safari iOS mewajibkan koneksi <b>HTTPS</b> agar kamera bisa diakses. Klik tombol di bawah untuk pindah ke alamat HTTPS lokal (jika muncul peringatan sertifikat, pilih <b>Show Details → Visit this website</b>).</p>
-      <a id="httpsLink" href="#">Buka Versi HTTPS (:8781)</a>
+      <p>iOS Safari requires an <b>HTTPS</b> connection for camera access. Tap the button below to switch to local HTTPS (if a certificate warning appears, tap <b>Show Details &rarr; Visit this website</b>).</p>
+      <a id="httpsLink" href="#">Open HTTPS Version (:8781)</a>
     </div>
   </div>
 
@@ -361,7 +361,7 @@
   async function startStreaming() {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert('Browser ini tidak mendukung kamera pada alamat HTTP. Buka lewat HTTPS (:8781).');
+        alert('This browser does not support camera access over HTTP. Open via HTTPS (:8781).');
         return;
       }
       setStatus('', 'OPENING CAM...');
@@ -375,7 +375,7 @@
       startPump();
     } catch (err) {
       setStatus('', 'CAM ERROR');
-      alert('Gagal membuka kamera: ' + err.message);
+      alert('Failed to open camera: ' + err.message);
     }
   }
 
