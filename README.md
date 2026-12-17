@@ -76,7 +76,7 @@
 
 | Path | Description |
 | :--- | :--- |
-| `*.bat` | Root launcher scripts (`setup`, `start_dashboard`, `stop_dashboard`, `install_autostart`, `uninstall_autostart`) |
+| `*.bat` | Root launcher scripts (`setup`, `start_dashboard`, `stop_dashboard`, `install_autostart`, `uninstall_autostart`, `uninstall`) |
 | `app/server.py` | Local HTTP (`:8780`) &amp; HTTPS (`:8781`) telemetry, SSE lock stream, audio mixer, shortcuts &amp; webcam server |
 | `pages/` | HTML views: `index.html` (HUD, Control Center, Shortcuts, Process Manager &amp; Lockscreen PWA), `settings.html` (VeloHUD Studio), `cam.html`, `cam-view.html` |
 | `assets/` | Frontend CSS, JS (`dashboard.js`, `lock_cat.js`, `settings.js`), PWA icons, README previews &amp; user uploads |
@@ -99,6 +99,18 @@
    ```
    *(Tip: Tap Share → **Add to Home Screen** in Safari / Chrome for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, install the auto-generated local CA once from `http://<PC-LAN-IP>:8780/ca.crt` and enable it under **Settings → General → About → Certificate Trust Settings**.)*
 5. **Auto-start on Windows logon (optional):** Run `install_autostart.bat` to launch VeloHUD silently with Administrator privileges on sign-in (no UAC prompt).
+
+---
+
+## Uninstall
+
+To cleanly remove VeloHUD from your PC, run **`uninstall.bat`** (as Administrator):
+
+- Stops all running VeloHUD background services (`app/server.py`, `osd_host.exe`, `tray_host.exe`, and `typeperf.exe`).
+- Deletes Windows Auto-Start Scheduled Tasks (`VeloHUDAutoStart`) and Windows Firewall rules (ports `8780` &amp; `8781`).
+- Cleans up auto-generated local HTTPS certificates (`certs/`), icon caches (`icon_cache/`), `__pycache__/`, and compiled `.exe` helpers.
+- Prompts interactively whether to also remove personal settings (`config/settings.json` &amp; `assets/uploads/`) and Python `pip` packages (`psutil`, `pillow`, `numpy`, `pyvirtualcam`).
+- After completion, you can safely delete the project folder (and optionally remove the local CA profile on iOS under **Settings → General → VPN &amp; Device Management**).
 
 ---
 
