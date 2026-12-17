@@ -986,18 +986,18 @@ const FALLBACK_PORT = {
 };
 
 const FALLBACK_CTRL_LAND = {
-  media: { x: 0, y: 0, w: 5, h: 4, z: 1 },
-  sys: { x: 0, y: 4, w: 5, h: 2, z: 1 },
-  kbd: { x: 5, y: 0, w: 3, h: 6, z: 1 },
+  media: { x: 0, y: 0, w: 8, h: 2, z: 1 },
+  sys: { x: 0, y: 2, w: 8, h: 4, z: 1 },
+  kbd: { x: 0, y: 2, w: 4, h: 4, z: 1 },
   brightness: { x: 8, y: 0, w: 2, h: 6, z: 1 },
   volume: { x: 10, y: 0, w: 2, h: 6, z: 1 },
 };
 const FALLBACK_CTRL_PORT = {
-  media: { x: 0, y: 0, w: 6, h: 3, z: 1 },
-  kbd: { x: 0, y: 3, w: 2, h: 6, z: 1 },
-  brightness: { x: 2, y: 3, w: 2, h: 6, z: 1 },
-  volume: { x: 4, y: 3, w: 2, h: 6, z: 1 },
-  sys: { x: 0, y: 9, w: 6, h: 3, z: 1 },
+  media: { x: 0, y: 0, w: 6, h: 2, z: 1 },
+  kbd: { x: 0, y: 2, w: 2, h: 6, z: 1 },
+  brightness: { x: 0, y: 2, w: 3, h: 6, z: 1 },
+  volume: { x: 3, y: 2, w: 3, h: 6, z: 1 },
+  sys: { x: 0, y: 8, w: 6, h: 4, z: 1 },
 };
 
 function applySettings(cfg) {
@@ -1229,6 +1229,14 @@ function applySettings(cfg) {
   if (lockOv) {
     lockOv.dataset.lockFont = cfg.lock_font || "bebas";
     lockOv.dataset.lockItalic = cfg.lock_italic === false ? "0" : "1";
+    const ls = Math.max(60, Math.min(180, Number(cfg.lock_scale) || 100));
+    lockOv.style.setProperty("--lock-sz", (ls / 100).toFixed(2));
+  }
+  if (window.LockCat) {
+    window.LockCat.setConfig({
+      enabled: cfg.lock_cat !== false,
+      skin: cfg.lock_cat_skin || "classic",
+    });
   }
 
   const th = THEMES[cfg.color_theme] || THEMES.msi;
@@ -1409,6 +1417,12 @@ async function fetchMetrics() {
   }
 }
 
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("audioMixerOverlay")?.classList.contains("open")) closeAudioMixer();
+  if ($("projectOverlay")?.classList.contains("open")) closeProjectMenu();
+});
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
@@ -1438,9 +1452,11 @@ function updatePcLock(locked, reason) {
       ov.classList.remove("unlocking");
       ov.classList.add("active");
       updateClock();
+      if (window.LockCat) window.LockCat.setActive(true);
     } else {
       ov.classList.add("unlocking");
       ov.classList.remove("active", "blackout");
+      if (window.LockCat) window.LockCat.setActive(false);
       const inn = $("pcLockInner");
       if (inn) inn.style.transform = "";
       _unlockAnimTimer = setTimeout(() => {
@@ -1450,15 +1466,46 @@ function updatePcLock(locked, reason) {
     }
   }
 
-  function toggleLockBlackout() {
-    if (!_pcLocked) return;
-    const ov = $("pcLockOverlay");
-    if (ov) ov.classList.toggle("blackout");
-  }
+  // Block iOS Safari pinch-zoom, double-tap zoom, and accidental text selection
+  document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+  document.addEventListener("gesturechange", e => e.preventDefault(), { passive: false });
+  document.addEventListener("touchstart", e => {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  let _lastTouchEnd = 0;
+  document.addEventListener("touchend", e => {
+    const now = Date.now();
+    if (now - _lastTouchEnd <= 320 && !e.target.closest("button, a, input, select, .sc-tile, .cc-sq, .cc-mbtn, .cc-vol-pill")) {
+      e.preventDefault();
+    }
+    _lastTouchEnd = now;
+  }, { passive: false });
+  document.addEventListener("selectstart", e => {
+    if (!e.target.closest("input, textarea, select")) e.preventDefault();
+  });
 
   const _lockOvEl = document.getElementById("pcLockOverlay");
   if (_lockOvEl) {
+    _lockOvEl.addEventListener("touchstart", e => { if (_pcLocked) e.preventDefault(); }, { passive: false });
     _lockOvEl.addEventListener("touchmove", e => { if (_pcLocked) e.preventDefault(); }, { passive: false });
+    _lockOvEl.addEventListener("pointerdown", e => {
+      if (!_pcLocked || !window.LockCat) return;
+      if (_lockOvEl.setPointerCapture) {
+        try { _lockOvEl.setPointerCapture(e.pointerId); } catch (_) { }
+      }
+      if (window.LockCat.onPointerDown) window.LockCat.onPointerDown(e.clientX, e.clientY);
+      else window.LockCat.onTap(e.clientX, e.clientY);
+    });
+    _lockOvEl.addEventListener("pointermove", e => {
+      if (_pcLocked && window.LockCat && window.LockCat.onPointerMove) {
+        window.LockCat.onPointerMove(e.clientX, e.clientY);
+      }
+    });
+    const _endCatPtr = () => {
+      if (window.LockCat && window.LockCat.onPointerUp) window.LockCat.onPointerUp();
+    };
+    _lockOvEl.addEventListener("pointerup", _endCatPtr);
+    _lockOvEl.addEventListener("pointercancel", _endCatPtr);
   }
 
   // Instant push lock/unlock via SSE (<80ms latency, zero polling delay)

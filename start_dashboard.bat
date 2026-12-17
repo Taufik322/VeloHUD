@@ -22,6 +22,7 @@ if %errorlevel%==0 (
     taskkill /f /im osd_host.exe >nul 2>&1
     timeout /t 1 /nobreak >nul
 )
+if exist "%~dp0osd\osd_host_new.exe" move /y "%~dp0osd\osd_host_new.exe" "%~dp0osd\osd_host.exe" >nul 2>&1
 
 echo [START] Menjalankan MSI Telemetry Server ^(Administrator^)...
 start "" /b pythonw "%~dp0server.py"

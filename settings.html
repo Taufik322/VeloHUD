@@ -4,13 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e1015" />
   <title>MSI Studio — Command Center</title>
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Audiowide&family=Bebas+Neue&family=Big+Shoulders+Display:wght@800;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,900;1,6..96,900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,800;1,800&family=Michroma&family=Montserrat:ital,wght@0,900;1,900&family=Orbitron:wght@800;900&family=Oswald:wght@700&family=Oxanium:wght@700;800&family=Playfair+Display:ital,wght@0,900;1,900&family=Space+Grotesk:wght@700&family=Syne:wght@800&family=Unbounded:wght@800;900&display=swap" />
-  <link rel="stylesheet" href="assets/css/settings_v3.css?v=22" />
+  <link rel="stylesheet" href="assets/css/settings_v3.css?v=24" />
 </head>
 
 <body>
@@ -235,7 +236,7 @@
               <div class="live-phone-scaler" id="livePhoneScaler">
                 <div class="phone-chassis" id="ipxFrame">
                   <div class="phone-notch"></div>
-                  <iframe id="liveDashFrame" src="/dash?preview=1&v=ip18i" title="Live iPhone 16 Dashboard"></iframe>
+                  <iframe id="liveDashFrame" src="/dash?preview=1&v=ip49" title="Live iPhone 16 Dashboard"></iframe>
                   <div class="live-overlay-grid" id="ipxGrid"></div>
                 </div>
               </div>
@@ -272,60 +273,118 @@
       <main class="workspace" id="screenThemes">
         <div class="bento-scroll">
           <div class="bento-inner">
-            <div class="bento-hero">
+            <div class="bento-hero themes-hero">
               <div>
                 <h1>Themes &amp; Appearance</h1>
-                <p>Pilih palet warna, 12 gaya template visual, dan opsi OLED untuk dashboard iPhone kamu.</p>
+                <p>Pilih palet warna, 12 gaya template visual, lockscreen studio, dan opsi OLED untuk iPhone kamu.</p>
+              </div>
+              <div class="themes-summary" id="themesSummary">
+                <span class="ts-pill"><i class="ts-dot" id="tsPalDot"></i><b id="tsPalName">MSI</b></span>
+                <span class="ts-pill"><b id="tsTplName">Pure Ring</b></span>
+                <span class="ts-pill"><b id="tsFontName">Bebas Neue</b></span>
               </div>
             </div>
 
-            <section class="bento-card">
-              <div class="bento-card-title">
-                <span class="bento-ico" style="--c:#38bdf8;">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
-                </span>
-                <div>
-                  <h3>Color Palette</h3>
-                  <p>Klik untuk langsung mengganti warna aksen di HUD</p>
+            <section class="bento-card themes-card">
+              <div class="bento-card-hdr">
+                <div class="bento-card-title">
+                  <span class="bento-ico" style="--c:#38bdf8;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+                  </span>
+                  <div>
+                    <h3>Color Palette</h3>
+                    <p>Klik untuk langsung mengganti aksen warna HUD &amp; Lockscreen</p>
+                  </div>
                 </div>
+                <span class="themes-badge">5 PALET</span>
               </div>
               <div class="palette-grid-wide" id="themePills"></div>
             </section>
 
-            <section class="bento-card">
-              <div class="bento-card-title">
-                <span class="bento-ico" style="--c:#a855f7;">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
-                </span>
-                <div>
-                  <h3>Visual Templates</h3>
-                  <p>Preview visual untuk seluruh 12 template dashboard</p>
+            <section class="bento-card themes-card">
+              <div class="bento-card-hdr">
+                <div class="bento-card-title">
+                  <span class="bento-ico" style="--c:#a855f7;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+                  </span>
+                  <div>
+                    <h3>Visual Templates</h3>
+                    <p>Preview mini untuk seluruh 12 gaya gauge &amp; kartu dashboard</p>
+                  </div>
                 </div>
+                <span class="themes-badge">12 GAYA</span>
               </div>
               <div class="tpl-grid-wide" id="tplGrid"></div>
             </section>
 
-            <section class="bento-card">
+            <section class="bento-card themes-card">
               <div class="bento-card-hdr">
                 <div class="bento-card-title">
                   <span class="bento-ico" style="--c:#fb7185;">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   </span>
                   <div>
-                    <h3>Lockscreen Clock Font</h3>
-                    <p>16 pilihan font display dengan preview langsung &amp; mode Italic / Normal</p>
+                    <h3>Lockscreen Studio</h3>
+                    <p>Atur ukuran jam, mode Italic, Pixel Cat interaktif, dan 16 pilihan font OLED</p>
                   </div>
                 </div>
-                <div class="seg-track" id="lockItalicSeg" style="width:168px;flex-shrink:0;">
-                  <button type="button" class="seg-btn active" data-li="1" onclick="setLockItalic(true)">Italic</button>
-                  <button type="button" class="seg-btn" data-li="0" onclick="setLockItalic(false)">Normal</button>
+                <span class="themes-badge">16 FONT</span>
+              </div>
+
+              <div class="lock-studio-grid">
+                <div class="lock-subcard">
+                  <div class="lock-sub-head">
+                    <span class="lock-sub-lbl">Display Clock</span>
+                    <div class="seg-track" id="lockItalicSeg" style="width:146px;flex-shrink:0;">
+                      <button type="button" class="seg-btn active" data-li="1" onclick="setLockItalic(true)">Italic</button>
+                      <button type="button" class="seg-btn" data-li="0" onclick="setLockItalic(false)">Normal</button>
+                    </div>
+                  </div>
+                  <div class="sc-slider-row lock-scale-box">
+                    <div class="sc-slider-head">
+                      <label for="lockScaleRange">Ukuran Jam</label>
+                      <button type="button" class="sc-slider-val" id="lockScaleVal" title="Klik untuk reset 100%" onclick="resetLockScale()">100%</button>
+                    </div>
+                    <input class="sc-range" id="lockScaleRange" type="range" min="60" max="180" step="5" value="100" oninput="liveLockScale(this.value)" onchange="save()" />
+                    <div class="lock-scale-ticks"><span>60%</span><span>100%</span><span>180%</span></div>
+                  </div>
+                </div>
+
+                <div class="lock-subcard">
+                  <div class="lock-sub-head">
+                    <div>
+                      <span class="lock-sub-lbl">Poko Cat Companion</span>
+                      <p class="lock-sub-desc">Bisa di-elus, diangkat (dangle), kejar laser, &amp; naik ke jam</p>
+                    </div>
+                    <input class="ios-switch" id="lockCatSwitch" type="checkbox" checked onchange="setLockCat(this.checked)" />
+                  </div>
+                  <div class="cat-skin-grid" id="lockCatSkinSeg">
+                    <button type="button" class="seg-btn cat-skin-btn active" data-catskin="classic" onclick="setStyle('lock_cat_skin','classic')">
+                      <span class="cat-sw" style="--s1:#f4f6fb;--s2:#334155;--se:#facc15;"></span>
+                      <b>Tuxedo</b>
+                    </button>
+                    <button type="button" class="seg-btn cat-skin-btn" data-catskin="orange" onclick="setStyle('lock_cat_skin','orange')">
+                      <span class="cat-sw" style="--s1:#fb923c;--s2:#ea580c;--se:#34d399;"></span>
+                      <b>Oren</b>
+                    </button>
+                    <button type="button" class="seg-btn cat-skin-btn" data-catskin="black" onclick="setStyle('lock_cat_skin','black')">
+                      <span class="cat-sw" style="--s1:#18181b;--s2:#3f3f46;--se:#c8ff2e;"></span>
+                      <b>Black</b>
+                    </button>
+                    <button type="button" class="seg-btn cat-skin-btn" data-catskin="accent" onclick="setStyle('lock_cat_skin','accent')">
+                      <span class="cat-sw cat-sw-accent" id="catSwAccent" style="--s1:#c8ff2e;--s2:#18181b;--se:#09090b;"></span>
+                      <b>Tema</b>
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              <div class="lock-fonts-divider"><span>Pilih Font Jam</span></div>
               <div class="lock-font-grid" id="lockFontGrid"></div>
             </section>
 
             <div class="bento-grid-2">
-              <section class="bento-card">
+              <section class="bento-card themes-card">
                 <div class="bento-card-title">
                   <span class="bento-ico" style="--c:#34d399;">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -335,14 +394,23 @@
                     <p>Pilih kelengkapan data sensor dalam 1 klik</p>
                   </div>
                 </div>
-                <div class="preset-row">
-                  <button class="btn-glass" onclick="applyPreset('all')">All Data</button>
-                  <button class="btn-glass" onclick="applyPreset('gaming')">Gaming</button>
-                  <button class="btn-glass" onclick="applyPreset('minimal')">Minimal</button>
+                <div class="preset-cards">
+                  <button type="button" class="preset-card" onclick="applyPreset('all')">
+                    <strong>All Data</strong>
+                    <small>Semua metrik aktif</small>
+                  </button>
+                  <button type="button" class="preset-card" onclick="applyPreset('gaming')">
+                    <strong>Gaming</strong>
+                    <small>Suhu, clock &amp; watt</small>
+                  </button>
+                  <button type="button" class="preset-card" onclick="applyPreset('minimal')">
+                    <strong>Minimal</strong>
+                    <small>Ringkas &amp; bersih</small>
+                  </button>
                 </div>
               </section>
 
-              <section class="bento-card">
+              <section class="bento-card themes-card">
                 <div class="bento-card-title">
                   <span class="bento-ico" style="--c:#fbbf24;">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
@@ -423,7 +491,7 @@
 
             <div class="stage-canvas">
               <div class="wc-preview-box" id="wcPreviewBox">
-                <img id="wcMjpeg" alt="Live iPhone Webcam" />
+                <img id="wcMjpeg" width="1280" height="720" alt="Live iPhone Webcam" />
                 <div class="wc-empty" id="wcEmpty">
                   <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>
                   <h3>Menunggu Kamera iPhone</h3>
@@ -454,7 +522,7 @@
 
               <div class="sec-card">
                 <div class="sec-title">Connect iPhone (HTTPS :8781)</div>
-                <div class="wc-qr-wrap"><img id="wcQrImg" alt="QR Code" /></div>
+                <div class="wc-qr-wrap"><img id="wcQrImg" width="180" height="180" alt="QR Code" /></div>
                 <div class="wc-url-box" id="wcPhoneUrl">https://192.168.100.22:8781/dash#cam</div>
                 <button class="btn-glass" style="width:100%;justify-content:center;" id="wcCopyBtn" onclick="copyWebcamUrl()">Copy Dashboard HTTPS URL</button>
                 <p class="wc-hint">Supaya fullscreen tanpa bar Safari: buka link HTTPS di atas di Safari &rarr; <b>Share &rarr; Add to Home Screen</b>.</p>
@@ -466,7 +534,7 @@
     </div>
   </div>
 
-  <script src="assets/js/settings.js?v=58"></script>
+  <script src="assets/js/settings.js?v=61"></script>
 </body>
 
 </html>

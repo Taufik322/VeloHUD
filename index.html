@@ -124,7 +124,7 @@
       display: inline-block;
     }
   </style>
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=ip35" />
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=ip44" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" media="print" onload="this.media='all'"
@@ -136,7 +136,7 @@
   <div id="dashBootOverlay">
     <div class="dbo-dot"></div>
     <div class="dbo-title" id="dboTitle">CONNECTING</div>
-    <div class="dbo-sub" id="dboSub">Menghubungkan ke telemetry PC...</div>
+    <div class="dbo-sub" id="dboSub">Menghubungkan ke telemetry PC…</div>
     <button type="button" class="dbo-btn" onclick="location.reload()">RETRY</button>
   </div>
 
@@ -163,7 +163,7 @@
             <section class="panel" id="gpuPanel" style="--accent: var(--red); order: 2;">
               <div class="panel-head">
                 <span class="p-label">GPU</span>
-                <span class="p-sub" id="gpu1Name">Detecting...</span>
+                <span class="p-sub" id="gpu1Name">Detecting…</span>
               </div>
 
               <div class="arc-layout">
@@ -834,7 +834,7 @@
                 <span class="proc-dot" id="procLiveDot"></span>
                 <div class="proc-title-col">
                   <span class="proc-title">TASK MANAGER</span>
-                  <span class="proc-summary" id="procSummary">Memuat...</span>
+                  <span class="proc-summary" id="procSummary">Memuat…</span>
                 </div>
               </div>
               <div class="proc-controls">
@@ -851,9 +851,9 @@
                   aria-label="Refresh">↻</button>
               </div>
             </div>
-            <div class="proc-toast-bar" id="procToast"></div>
+            <div class="proc-toast-bar" id="procToast" role="status" aria-live="polite"></div>
             <div class="proc-list" id="procList">
-              <div class="proc-empty">Memuat daftar aplikasi...</div>
+              <div class="proc-empty">Memuat daftar aplikasi…</div>
             </div>
           </section>
         </div>
@@ -878,20 +878,21 @@
     <span>WEBCAM STREAMING — TAP TO WAKE</span>
   </div>
 
-  <div class="pc-lock-overlay" id="pcLockOverlay" onclick="toggleLockBlackout()">
+  <div class="pc-lock-overlay" id="pcLockOverlay" role="dialog" aria-modal="true" aria-label="PC Locked">
     <div class="pc-lock-inner" id="pcLockInner">
       <div class="pc-lock-date" id="pcLockDate">---</div>
       <div class="pc-lock-time" id="pcLockTime"><span id="pcLockHH">--</span><i class="pc-lock-sep">:</i><span
           id="pcLockMM">--</span></div>
     </div>
+    <canvas id="pcLockCatCanvas" class="pc-lock-cat-canvas" aria-hidden="true"></canvas>
   </div>
 
   <!-- PER-APP AUDIO MIXER + SEPARATE SIDE AUDIO OUTPUT CARD (Tap outside to close) -->
-  <div class="mixer-overlay" id="audioMixerOverlay" onclick="if(event.target===this || event.target.id==='audioMixerDock') closeAudioMixer();">
+  <div class="mixer-overlay" id="audioMixerOverlay" role="dialog" aria-modal="true" aria-label="Audio Mixer" onclick="if(event.target===this || event.target.id==='audioMixerDock') closeAudioMixer();">
     <div class="mixer-dock" id="audioMixerDock">
       <div class="mixer-sheet" id="audioMixerSheet">
         <div class="mixer-list" id="audioMixerList">
-          <div class="mixer-empty">Memuat audio...</div>
+          <div class="mixer-empty">Memuat audio…</div>
         </div>
       </div>
       <div class="mixer-out-sheet" id="audioOutputSheet">
@@ -902,7 +903,7 @@
   </div>
 
   <!-- DISPLAY PROJECT MODE POPOVER (PC Only / Duplicate / Extend / 2nd Only) -->
-  <div class="proj-overlay" id="projectOverlay" onclick="if(event.target===this) closeProjectMenu();">
+  <div class="proj-overlay" id="projectOverlay" role="dialog" aria-modal="true" aria-label="Project Display Mode" onclick="if(event.target===this) closeProjectMenu();">
     <div class="proj-sheet" id="projectSheet">
       <div class="proj-head">PROJECT DISPLAY</div>
       <div class="proj-grid">
@@ -967,7 +968,7 @@
       window._dashShowOffline = function (title, sub) {
         showOverlay(
           title || "SERVICE OFFLINE",
-          sub || "Service dashboard berhenti atau PC tidak merespons. Menunggu koneksi ulang...",
+          sub || "Service dashboard berhenti atau PC tidak merespons. Menunggu koneksi ulang…",
           true
         );
       };
@@ -980,7 +981,8 @@
     })();
   </script>
 
-  <script src="assets/js/dashboard.js?v=ip35"></script>
+  <script src="assets/js/lock_cat.js?v=ip49"></script>
+  <script src="assets/js/dashboard.js?v=ip41"></script>
 </body>
 
 </html>

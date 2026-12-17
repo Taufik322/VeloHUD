@@ -18,7 +18,7 @@ flags.show_fps = false;
 const nums = { refresh_ms: 1000, warn_temp: 72, hot_temp: 85 };
 const styles = {
   ram_style: "pie", cpu_style: "arc", gpu_style: "arc",
-  net_style: "chart", disk_style: "chart", color_theme: "msi", osd_style: "capsule", lock_font: "bebas", lock_italic: true, ui_template: "pure",
+  net_style: "chart", disk_style: "chart", color_theme: "msi", osd_style: "capsule", lock_font: "bebas", lock_italic: true, lock_scale: 100, lock_cat: true, lock_cat_skin: "classic", ui_template: "pure",
   device_model: "iphone16"
 };
 
@@ -1141,6 +1141,26 @@ function setLockItalic(isIt) {
   save();
 }
 
+function liveLockScale(val) {
+  const n = Math.max(60, Math.min(180, Number(val) || 100));
+  styles.lock_scale = n;
+  const lbl = document.getElementById("lockScaleVal");
+  if (lbl) lbl.textContent = n + "%";
+  const rng = document.getElementById("lockScaleRange");
+  if (rng && rng.value !== String(n)) rng.value = String(n);
+}
+
+function resetLockScale() {
+  liveLockScale(100);
+  save();
+}
+
+function setLockCat(on) {
+  styles.lock_cat = !!on;
+  renderLookPane();
+  save();
+}
+
 function renderLookPane() {
   const tp = document.getElementById("themePills");
   if (tp) {
@@ -1184,6 +1204,34 @@ function renderLookPane() {
   const itSeg = document.getElementById("lockItalicSeg");
   if (itSeg) {
     itSeg.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", (b.dataset.li === "1") === isIt));
+  }
+  const curLs = Math.max(60, Math.min(180, Number(styles.lock_scale) || 100));
+  const lsLbl = document.getElementById("lockScaleVal");
+  if (lsLbl) lsLbl.textContent = curLs + "%";
+  const lsRng = document.getElementById("lockScaleRange");
+  if (lsRng) lsRng.value = String(curLs);
+  const catSw = document.getElementById("lockCatSwitch");
+  if (catSw) catSw.checked = styles.lock_cat !== false;
+  const tObjSum = THEMES[styles.color_theme] || THEMES.msi;
+  const sumDot = document.getElementById("tsPalDot");
+  const sumPal = document.getElementById("tsPalName");
+  const sumTpl = document.getElementById("tsTplName");
+  const sumFont = document.getElementById("tsFontName");
+  const catSwAc = document.getElementById("catSwAccent");
+  if (sumDot) sumDot.style.background = (tObjSum.dots && tObjSum.dots[0]) || "#38bdf8";
+  if (sumPal) sumPal.textContent = tObjSum.label || styles.color_theme;
+  if (sumTpl) sumTpl.textContent = UI_TEMPLATES[styles.ui_template] || styles.ui_template;
+  if (sumFont) {
+    const fObj = LOCK_FONTS.find(f => f.key === (styles.lock_font || "bebas"));
+    sumFont.textContent = fObj ? fObj.name : (styles.lock_font || "Bebas Neue");
+  }
+  if (catSwAc) catSwAc.style.setProperty("--s1", (tObjSum.dots && tObjSum.dots[0]) || "#c8ff2e");
+
+  const catSeg = document.getElementById("lockCatSkinSeg");
+  if (catSeg) {
+    const curSkin = styles.lock_cat_skin || "classic";
+    catSeg.style.display = styles.lock_cat === false ? "none" : "";
+    catSeg.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.catskin === curSkin));
   }
   if (lfg) {
     const tObj = THEMES[styles.color_theme] || THEMES.msi;
