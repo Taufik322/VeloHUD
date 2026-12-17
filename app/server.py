@@ -3693,8 +3693,49 @@ if __name__ == "__main__":
     ca_key = os.path.join(certs_dir, "ca.key")
     cert_ip_file = os.path.join(certs_dir, "cert_ip.txt")
 
-    # Auto-detect local IP change (e.g. copied to Office PC) & re-sign cert with same trusted Local CA
+    def _find_openssl() -> str | None:
+        found = shutil.which("openssl")
+        if found:
+            return found
+        for candidate in (
+            r"C:\Program Files\Git\usr\bin\openssl.exe",
+            r"C:\Program Files (x86)\Git\usr\bin\openssl.exe",
+            r"C:\xampp\apache\bin\openssl.exe",
+        ):
+            if os.path.isfile(candidate):
+                return candidate
+        return None
+
+    # Bootstrap Local CA on fresh installs and re-sign server cert when LAN IP changes
     try:
+        os.makedirs(certs_dir, exist_ok=True)
+        openssl_bin = _find_openssl()
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        if openssl_bin and (not os.path.isfile(ca_crt) or not os.path.isfile(ca_key)):
+            ca_cfg = os.path.join(certs_dir, "ca.cnf")
+            with open(ca_cfg, "w", encoding="utf-8") as f:
+                f.write(
+                    "[req]\n"
+                    "distinguished_name=dn\n"
+                    "x509_extensions=v3_ca\n"
+                    "prompt=no\n"
+                    "[dn]\n"
+                    "CN=VeloHUD Local CA\n"
+                    "[v3_ca]\n"
+                    "basicConstraints=critical,CA:TRUE\n"
+                    "keyUsage=critical,keyCertSign,cRLSign\n"
+                    "subjectKeyIdentifier=hash\n"
+                )
+            subprocess.check_call(
+                [openssl_bin, "req", "-x509", "-new", "-newkey", "rsa:2048", "-nodes",
+                 "-keyout", ca_key, "-out", ca_crt, "-days", "3650", "-sha256", "-config", ca_cfg],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags, timeout=15,
+            )
+            try:
+                os.remove(ca_cfg)
+            except OSError:
+                pass
+
         cur_ip = COLLECTOR._local_ip()
         saved_ip = ""
         if os.path.isfile(cert_ip_file):
@@ -3706,38 +3747,36 @@ if __name__ == "__main__":
             and os.path.isfile(ca_key)
             and ((not os.path.isfile(cert_file)) or (saved_ip and saved_ip != cur_ip))
         )
-        if need_regen:
-            openssl_bin = shutil.which("openssl") or (
-                r"C:\xampp\apache\bin\openssl.exe" if os.path.isfile(r"C:\xampp\apache\bin\openssl.exe") else None
+        if need_regen and openssl_bin:
+            csr_file = os.path.join(certs_dir, "server.csr")
+            ext_file = os.path.join(certs_dir, "san.ext")
+            req_cfg = os.path.join(certs_dir, "req.cnf")
+            with open(req_cfg, "w", encoding="utf-8") as f:
+                f.write(f"[req]\ndistinguished_name=dn\nprompt=no\n[dn]\nCN={cur_ip}\n")
+            with open(ext_file, "w", encoding="utf-8") as f:
+                f.write(
+                    "basicConstraints=CA:FALSE\n"
+                    "keyUsage=digitalSignature,keyEncipherment\n"
+                    "extendedKeyUsage=serverAuth\n"
+                    f"subjectAltName=IP:{cur_ip},IP:127.0.0.1,DNS:localhost\n"
+                )
+            subprocess.check_call(
+                [openssl_bin, "req", "-new", "-newkey", "rsa:2048", "-nodes",
+                 "-keyout", key_file, "-out", csr_file, "-config", req_cfg],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags, timeout=10,
             )
-            if openssl_bin:
-                csr_file = os.path.join(certs_dir, "server.csr")
-                ext_file = os.path.join(certs_dir, "san.ext")
-                with open(ext_file, "w", encoding="utf-8") as f:
-                    f.write(
-                        "basicConstraints=CA:FALSE\n"
-                        "keyUsage=digitalSignature,keyEncipherment\n"
-                        "extendedKeyUsage=serverAuth\n"
-                        f"subjectAltName=IP:{cur_ip},IP:127.0.0.1,DNS:localhost\n"
-                    )
-                flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-                subprocess.check_call(
-                    [openssl_bin, "req", "-new", "-newkey", "rsa:2048", "-nodes",
-                     "-keyout", key_file, "-out", csr_file, "-subj", f"/CN={cur_ip}"],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags, timeout=10,
-                )
-                subprocess.check_call(
-                    [openssl_bin, "x509", "-req", "-in", csr_file, "-CA", ca_crt, "-CAkey", ca_key,
-                     "-CAcreateserial", "-out", cert_file, "-days", "800", "-sha256", "-extfile", ext_file],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags, timeout=10,
-                )
-                for tmp in (csr_file, ext_file):
-                    try:
-                        os.remove(tmp)
-                    except OSError:
-                        pass
-                with open(cert_ip_file, "w", encoding="utf-8") as f:
-                    f.write(cur_ip)
+            subprocess.check_call(
+                [openssl_bin, "x509", "-req", "-in", csr_file, "-CA", ca_crt, "-CAkey", ca_key,
+                 "-CAcreateserial", "-out", cert_file, "-days", "800", "-sha256", "-extfile", ext_file],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags, timeout=10,
+            )
+            for tmp in (csr_file, ext_file, req_cfg):
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+            with open(cert_ip_file, "w", encoding="utf-8") as f:
+                f.write(cur_ip)
         elif cur_ip not in ("", "127.0.0.1") and os.path.isfile(cert_file) and not os.path.isfile(cert_ip_file):
             with open(cert_ip_file, "w", encoding="utf-8") as f:
                 f.write(cur_ip)

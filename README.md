@@ -70,7 +70,8 @@
    ```text
    https://<PC-LAN-IP>:8781/dash
    ```
-   *(Tip: Tap Share → **Add to Home Screen** in Safari for full-screen Pure OLED PWA mode.)*
+   *(Tip: Tap Share → **Add to Home Screen** in Safari for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, install the auto-generated local CA once from `http://<PC-LAN-IP>:8780/ca.crt` and enable it under **Settings → General → About → Certificate Trust Settings**.)*
+5. **Auto-start on Windows logon (optional):** Run `install_autostart.bat` to launch VeloHUD silently with Administrator privileges on sign-in (no UAC prompt).
 
 ---
 
