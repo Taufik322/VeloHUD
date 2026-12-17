@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/icons/velohud-logo.png" alt="VeloHUD Logo" width="112" height="112" />
   <h1>VeloHUD</h1>
-  <p><strong>Pure OLED Hardware Telemetry HUD, Control Deck, 144Hz Native GPU OSD &amp; Lockscreen Companion</strong><br/>Responsive PWA for any Android, iPhone, Tablet, or Mini HDMI Display on Windows 11</p>
+  <p><strong>Pure OLED Hardware Telemetry HUD, Stream Deck, Control Center, 144Hz Native GPU OSD &amp; Lockscreen Companion</strong><br/>Responsive PWA for any Android, iPhone, Tablet, or Mini HDMI Display on Windows 11</p>
 
   <p>
     <img src="https://img.shields.io/badge/Windows-11-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11" />
@@ -16,32 +16,59 @@
 
 ## Preview
 
-| Pure OLED Mobile HUD (Landscape) | OLED Standby Lockscreen &amp; 2D Cat |
-| :---: | :---: |
-| ![VeloHUD Mobile HUD](assets/preview/hud-landscape.png) | ![VeloHUD Standby Lockscreen with 2D Cat](assets/preview/lockscreen-cat.png) |
-| Real-time CPU, GPU, RAM, SSD, Network, Power Plan &amp; Fan Mode | Instant PC Lock sync with Nike-style clock &amp; interactive 2D vector cat |
+### Mobile / Secondary Display (Pure OLED)
 
-| VeloHUD Studio — Visual Layout Editor | VeloHUD Studio — Command Center |
+| Live Hardware Telemetry HUD | Control Center v5 (Audio, Brightness &amp; System) |
 | :---: | :---: |
-| ![VeloHUD Studio Layout Editor](assets/preview/studio-layout.png) | ![VeloHUD Studio Overview](assets/preview/studio-overview.png) |
-| Drag-and-drop 12×6 grid editor with live iPhone preview | Hardware controls, 144Hz GPU OSD styles &amp; backup presets |
+| ![VeloHUD Mobile HUD](assets/preview/hud-landscape.png) | ![VeloHUD Control Center v5](assets/preview/control-center.png) |
+| Real-time CPU, GPU, RAM, SSD, Network, Power Plan &amp; Fan Mode | Media transport, quick system keys, multi-monitor DDC/CI &amp; per-app mixer |
+
+| Stream Deck / App Shortcuts (Ambient Icon Glow) | OLED Standby Lockscreen &amp; 2D Vector Cat |
+| :---: | :---: |
+| ![VeloHUD Shortcuts Deck](assets/preview/shortcuts-deck.png) | ![VeloHUD Standby Lockscreen with 2D Cat](assets/preview/lockscreen-cat.png) |
+| Multi-page swipeable app launcher with color-matched ambient glow | Instant Windows Lock sync, Nike-style clock &amp; interactive 2D vector cat |
+
+### VeloHUD Studio (Desktop Command Center)
+
+| Visual Layout Editor (Universal Device Profiles) | Themes &amp; Lockscreen Studio |
+| :---: | :---: |
+| ![VeloHUD Studio Layout Editor](assets/preview/studio-layout.png) | ![VeloHUD Studio Themes](assets/preview/studio-themes.png) |
+| Drag-and-drop 12×6 / 6×12 grid, inner-card builder &amp; live preview | 5 color palettes, 12 visual templates, 16 lockscreen fonts &amp; 4 cat coats |
+
+| Shortcuts Deck Editor | Command Center &amp; Hardware Overview |
+| :---: | :---: |
+| ![VeloHUD Studio Shortcuts](assets/preview/studio-shortcuts.png) | ![VeloHUD Studio Overview](assets/preview/studio-overview.png) |
+| Drag-and-resize tiles, custom icons, wallpapers &amp; background dim | Hardware toggles, 144Hz WPF GPU OSD styles, thermal thresholds &amp; backups |
 
 ---
 
-## Highlights
+## Complete Feature List
 
-- **Live Hardware Telemetry HUD** — Real-time CPU, GPU, RAM, Disk I/O, Network, FPS, Battery, Fan Mode, and Power Plan with **5 color palettes** and **12 visual templates** (Pure Ring, Flat, Tachometer, Minimal, Liquid, Dot Matrix, and more).
+- **Live Hardware Telemetry HUD**
+  - Real-time CPU, GPU, RAM, Disk 0/1 I/O, Network, FPS, Battery, Fan Mode (`Silent` / `Balanced` / `Turbo`), and Windows Power Plan (`Minimal` / `Balanced` / `Ultimate`).
+  - **5 color palettes**, **12 visual templates** (Pure Ring, Flat, Tachometer, Minimal, Liquid, Dot Matrix, and more), and OLED burn-in pixel shift.
+  - **4 universal device profiles** (`Universal / Android`, `iPhone Dynamic Island`, `iPhone Notch`, `Tablet / Mini Display`) with independent Landscape (`12×6`) and Portrait (`6×12`) layouts.
+- **Stream Deck / App Shortcuts Deck**
+  - Multi-page swipeable launcher deck with drag-and-resize tiles and separate Landscape &amp; Portrait layouts.
+  - Launches Windows apps (`.exe`), `.lnk` shortcuts, folders, scripts, and URLs with automatic native icon extraction (including mapped network drives).
+  - Supports custom uploaded icons, custom background wallpapers with adjustable dim level, and color-matched **Ambient Icon Glow**.
 - **Control Center v5 (Pure OLED)**
-  - Monochrome Volume & Brightness pillars (multi-monitor DDC/CI + native Win32 `\\.\LCD` IOCTL).
+  - Monochrome Volume &amp; Brightness touch pillars supporting multi-monitor **DDC/CI** and native Win32 `\\.\LCD` IOCTL.
   - Spring-animated **Per-App Audio Mixer** with native Windows `.exe` icons and **Audio Output Device Switcher** (Speakers / Headset / Monitor / Bluetooth).
-  - Media Transport, Global Mic Mute, Windows 11 Night Light, Display Project Mode (`PC Only` / `Duplicate` / `Extend` / `2nd Only`), optional Laptop Keyboard Backlight, plus Lock / Display Off / Snip / Sleep actions.
+  - Media Transport (Play/Pause/Prev/Next + live track metadata), Global Mic Mute, Windows 11 Night Light, Display Project Mode (`PC Only` / `Duplicate` / `Extend` / `2nd Only`), optional Laptop Keyboard Backlight, plus Lock / Display Off / Snip / Sleep actions.
+- **Live Process Manager &amp; Remote Task Killer**
+  - Live process list sorted by RAM or CPU, grouped or flat view, Pause/Freeze toggle, and 1-tap remote End Task (`/api/procs/kill`).
 - **OLED Standby Lockscreen + Interactive 2D Vector Cat**
-  - Instant SSE push (`/api/lock_stream`) on Windows Lock/Unlock (`WTSSessionInfoEx`), Sleep, Shutdown, and Restart.
+  - Instant SSE push (`/api/lock_stream`) on Windows Lock/Unlock (`WTSSessionInfoEx`), Sleep, Shutdown, and Restart — automatically blocking remote control, app launch, and task-kill endpoints while the PC is locked.
   - **16 display fonts** with Italic/Normal toggle, live clock scale (`60%–180%`), and OLED burn-in pixel shift.
-  - **Interactive 2D Vector Cat Companion (`assets/js/lock_cat.js`)** — roams, loafs, sleeps, stretches, grooms, kneads, hides & peeks from all 4 screen edges, perches on top of the clock/date with physical bounce/nudge reactions, responds to petting, pick-up *dangle*, and hold-to-drag laser pointer.
-- **144Hz Native GPU WPF OSD (`osd/osd_host.cs`)** — Zero-delay UDP (`127.0.0.1:8789`) on-screen display with 4 styles (Capsule, ROG, Minimal, Dynamic Island Notch).
-- **Wireless iPhone Webcam** — Low-latency binary WebSocket JPEG stream over local HTTPS (`:8781`).
-- **VeloHUD Studio (`settings.html`)** — Drag-and-drop 12×6 / 6×12 grid layout editor, inner-card 6×6 builder, live iPhone preview, Themes & Lockscreen Studio, and Stream Deck shortcut manager with Ambient Icon Glow.
+  - **Interactive 2D Vector Cat (`assets/js/lock_cat.js`)** — 4 coats (Orange Tabby, Tuxedo, OLED Black, Theme Accent); roams, loafs, sleeps, stretches, grooms, kneads, hides &amp; peeks from all 4 screen edges, perches on top of the clock/date with physical bounce/nudge reactions, and responds to petting, pick-up *dangle*, and hold-to-drag laser pointer.
+- **Wireless Phone Webcam Bridge**
+  - Low-latency binary WebSocket JPEG stream over local HTTPS (`:8781`), live MJPEG feed (`/api/cam/mjpeg`), and direct **OBS Virtual Camera** bridge (`pyvirtualcam`) for Zoom, Meet, and Discord.
+- **144Hz Native GPU WPF OSD &amp; Dark Rounded Windows 11 Tray**
+  - Zero-delay UDP (`127.0.0.1:8789`) hardware overlay (`osd/osd_host.cs`) with 4 styles (Capsule, ROG, Minimal, Dynamic Island Notch).
+  - Custom dark-mode rounded Windows 11 System Tray menu (`osd/tray_host.cs`) for quick Studio/HUD launch, server restart, and clean exit.
+- **VeloHUD Studio (`settings.html`)**
+  - 5-tab desktop command center: **Overview**, **Layout Editor** (12×6 / 6×12 grid + inner-card 6×6 builder + saved presets), **Themes &amp; Lockscreen Studio**, **Shortcuts Deck Editor**, and **Webcam Bridge**, with JSON settings export/import.
 
 ---
 
@@ -50,27 +77,27 @@
 | Path | Description |
 | :--- | :--- |
 | `*.bat` | Root launcher scripts (`setup`, `start_dashboard`, `stop_dashboard`, `install_autostart`, `uninstall_autostart`) |
-| `app/server.py` | Local HTTP (`:8780`) & HTTPS (`:8781`) telemetry, SSE lock stream, audio mixer & webcam server |
-| `pages/` | HTML views: `index.html` (HUD & Lockscreen PWA), `settings.html` (VeloHUD Studio), `cam.html`, `cam-view.html` |
-| `assets/` | Frontend CSS, JS (`dashboard.js`, `lock_cat.js`, `settings.js`), PWA icons & user uploads |
-| `config/settings.example.json` | Sample layout & theme configuration (`config/settings.json` is gitignored per machine) |
-| `osd/` | Native Windows helpers: 144Hz WPF GPU OSD (`osd_host.cs`), System Tray (`tray_host.cs`), and fan control |
+| `app/server.py` | Local HTTP (`:8780`) &amp; HTTPS (`:8781`) telemetry, SSE lock stream, audio mixer, shortcuts &amp; webcam server |
+| `pages/` | HTML views: `index.html` (HUD, Control Center, Shortcuts, Process Manager &amp; Lockscreen PWA), `settings.html` (VeloHUD Studio), `cam.html`, `cam-view.html` |
+| `assets/` | Frontend CSS, JS (`dashboard.js`, `lock_cat.js`, `settings.js`), PWA icons, README previews &amp; user uploads |
+| `config/settings.example.json` | Sample layout &amp; theme configuration (`config/settings.json` is gitignored per machine) |
+| `osd/` | Native Windows helpers: 144Hz WPF GPU OSD (`osd_host.cs`), dark Windows 11 System Tray (`tray_host.cs`), and fan control |
 
 ---
 
 ## Quick Start (Windows)
 
-1. **First-time PC setup** — Run `setup.bat` to install Python dependencies and configure Windows Firewall rules & HTTPS certificates.
-2. **Start VeloHUD** — Run `start_dashboard.bat` to launch the HTTP (`:8780`) & HTTPS (`:8781`) servers, native OSD, and System Tray host.
+1. **First-time PC setup** — Run `setup.bat` to install Python dependencies, compile native OSD &amp; Tray helpers, open Windows Firewall ports (`8780` &amp; `8781`), and auto-generate local HTTPS certificates.
+2. **Start VeloHUD** — Run `start_dashboard.bat` to launch the HTTP (`:8780`) &amp; HTTPS (`:8781`) servers, native OSD, and System Tray host.
 3. **Open VeloHUD Studio (PC):**
    ```text
    http://127.0.0.1:8780/settings.html
    ```
-4. **Open VeloHUD (iPhone):**
+4. **Open VeloHUD (Phone / Tablet):**
    ```text
    https://<PC-LAN-IP>:8781/dash
    ```
-   *(Tip: Tap Share → **Add to Home Screen** in Safari for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, install the auto-generated local CA once from `http://<PC-LAN-IP>:8780/ca.crt` and enable it under **Settings → General → About → Certificate Trust Settings**.)*
+   *(Tip: Tap Share → **Add to Home Screen** in Safari / Chrome for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, install the auto-generated local CA once from `http://<PC-LAN-IP>:8780/ca.crt` and enable it under **Settings → General → About → Certificate Trust Settings**.)*
 5. **Auto-start on Windows logon (optional):** Run `install_autostart.bat` to launch VeloHUD silently with Administrator privileges on sign-in (no UAC prompt).
 
 ---
@@ -82,7 +109,7 @@ VeloHUD works out of the box after running `setup.bat`, and you can install thes
 | Software | Purpose | Without It |
 | :--- | :--- | :--- |
 | **[MSI Afterburner](https://www.msi.com/Landing/afterburner/graphics-cards)** | Detailed CPU/GPU temperature, clock, wattage &amp; FPS telemetry (`MAHMSharedMemory`) | Falls back automatically to `nvidia-smi` &amp; Windows WMI |
-| **[OBS Studio](https://obsproject.com/)** | Routes the **Wireless iPhone Webcam** (`/cam`) into OBS Virtual Camera for Zoom, Meet &amp; Discord | All HUD, Control Center &amp; Lockscreen features still work |
+| **[OBS Studio](https://obsproject.com/)** | Routes the **Wireless Phone Webcam** (`/cam`) into OBS Virtual Camera for Zoom, Meet &amp; Discord | All HUD, Control Center, Shortcuts &amp; Lockscreen features still work |
 | **[Git for Windows](https://git-scm.com/downloads/win)** *(or OpenSSL)* | Auto-generates local HTTPS certificates (`:8781`) for trusted iOS PWA &amp; Webcam | Runs over local HTTP (`:8780`) |
 
 ---
