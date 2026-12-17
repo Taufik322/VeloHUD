@@ -19,7 +19,7 @@ const nums = { refresh_ms: 1000, warn_temp: 72, hot_temp: 85 };
 const styles = {
   ram_style: "pie", cpu_style: "arc", gpu_style: "arc",
   net_style: "chart", disk_style: "chart", color_theme: "msi", osd_style: "capsule", lock_font: "bebas", lock_italic: true, lock_scale: 100, lock_cat: true, lock_cat_skin: "classic", ui_template: "pure",
-  device_model: "iphone16"
+  device_model: "auto"
 };
 
 const UI_TEMPLATES = {
@@ -232,11 +232,16 @@ function toggleSysDrawer(open) {
   if (dr) dr.classList.toggle("show", !!open);
 }
 
-/* === LIVE IPHONE SCALING & SYNC === */
+const DEVICE_PROFILES = {
+  auto: { w: 412, h: 915, label: "Universal / Android" },
+  iphone16: { w: 393, h: 852, label: "iPhone (Dynamic Island)" },
+  iphonex: { w: 375, h: 812, label: "iPhone (Notch)" },
+  tablet: { w: 600, h: 1024, label: "Tablet / Mini Display" },
+};
+
+/* === LIVE DEVICE SCALING & SYNC === */
 function getDeviceDims() {
-  return styles.device_model === "iphonex"
-    ? { w: 375, h: 812 }
-    : { w: 393, h: 852 };
+  return DEVICE_PROFILES[styles.device_model] || DEVICE_PROFILES.auto;
 }
 
 function fitLivePhone() {
@@ -280,25 +285,24 @@ function setScOri(o) {
 }
 
 function syncDeviceModelUI() {
-  const isX = styles.device_model === "iphonex";
-  const b16 = document.getElementById("devIp16");
-  const bx = document.getElementById("devIpx");
-  if (b16) b16.classList.toggle("active", !isX);
-  if (bx) bx.classList.toggle("active", isX);
-  const sb16 = document.getElementById("scDevIp16");
-  const sbx = document.getElementById("scDevIpx");
-  if (sb16) sb16.classList.toggle("active", !isX);
-  if (sbx) sbx.classList.toggle("active", isX);
-  const fr = document.getElementById("ipxFrame");
-  if (fr) fr.classList.toggle("dev-iphonex", isX);
-  const sc = document.getElementById("scPhoneChassis");
-  if (sc) sc.classList.toggle("dev-iphonex", isX);
+  const m = DEVICE_PROFILES[styles.device_model] ? styles.device_model : "auto";
+  const sel = document.getElementById("devModelSel");
+  if (sel) sel.value = m;
+  const scSel = document.getElementById("scDevModelSel");
+  if (scSel) scSel.value = m;
+  for (const id of ["ipxFrame", "scPhoneChassis"]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.classList.toggle("dev-auto", m === "auto");
+    el.classList.toggle("dev-iphonex", m === "iphonex");
+    el.classList.toggle("dev-tablet", m === "tablet");
+  }
   const iframe = document.getElementById("liveDashFrame");
-  if (iframe) iframe.title = isX ? "Live iPhone X Dashboard" : "Live iPhone 16 Dashboard";
+  if (iframe) iframe.title = "Live " + DEVICE_PROFILES[m].label + " Dashboard";
 }
 
 function setDeviceModel(model) {
-  styles.device_model = model === "iphonex" ? "iphonex" : "iphone16";
+  styles.device_model = DEVICE_PROFILES[model] ? model : "auto";
   syncDeviceModelUI();
   fitLivePhone();
   fitScPhone();
@@ -1956,7 +1960,7 @@ async function load() {
 
   for (const k of Object.keys(styles)) { if (cfg[k]) styles[k] = cfg[k]; }
   if (!UI_TEMPLATES[styles.ui_template]) styles.ui_template = "pure";
-  if (styles.device_model !== "iphonex" && styles.device_model !== "iphone16") styles.device_model = "iphone16";
+  if (!DEVICE_PROFILES[styles.device_model]) styles.device_model = "auto";
   syncDeviceModelUI();
 
   for (const k of CHECKS) { if (cfg[k] !== undefined) flags[k] = cfg[k] !== false; }

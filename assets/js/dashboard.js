@@ -1025,8 +1025,11 @@ function applySettings(cfg) {
   curTpl = tpl;
   ensureTemplateInit(tpl);
 
-  const devModel = cfg.device_model === "iphonex" ? "iphonex" : "iphone16";
+  const validDevs = ["auto", "iphone16", "iphonex", "tablet"];
+  const devModel = validDevs.includes(cfg.device_model) ? cfg.device_model : "auto";
+  document.body.classList.toggle("dev-auto", devModel === "auto");
   document.body.classList.toggle("dev-iphonex", devModel === "iphonex");
+  document.body.classList.toggle("dev-tablet", devModel === "tablet");
   document.body.dataset.device = devModel;
 
   const oriKey = isLand ? "landscape" : "portrait";

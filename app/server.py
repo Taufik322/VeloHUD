@@ -2446,7 +2446,7 @@ DEFAULT_SETTINGS = {
     "lock_cat": True,
     "lock_cat_skin": "classic",
     "ui_template": "pure",
-    "device_model": "iphone16",
+    "device_model": "auto",
     "layouts_by_template": {},
     "saved_grid_presets": [],
     "card_inner_order": {},

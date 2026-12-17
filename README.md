@@ -1,11 +1,11 @@
 <div align="center">
   <img src="assets/icons/velohud-logo.png" alt="VeloHUD Logo" width="112" height="112" />
   <h1>VeloHUD</h1>
-  <p><strong>Pure OLED Hardware Telemetry HUD, Control Deck, 144Hz Native GPU OSD &amp; Lockscreen Companion</strong><br/>Designed for iPhone (Landscape &amp; Portrait PWA) and Windows 11</p>
+  <p><strong>Pure OLED Hardware Telemetry HUD, Control Deck, 144Hz Native GPU OSD &amp; Lockscreen Companion</strong><br/>Responsive PWA for any Android, iPhone, Tablet, or Mini HDMI Display on Windows 11</p>
 
   <p>
     <img src="https://img.shields.io/badge/Windows-11-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11" />
-    <img src="https://img.shields.io/badge/iOS-Safari%20PWA-000000?style=flat-square&logo=apple&logoColor=white" alt="iOS PWA" />
+    <img src="https://img.shields.io/badge/Client-Android%20%7C%20iOS%20%7C%20Tablet%20PWA-000000?style=flat-square" alt="Universal PWA" />
     <img src="https://img.shields.io/badge/Display-Pure%20OLED-c8ff2e?style=flat-square&labelColor=111111" alt="Pure OLED" />
     <img src="https://img.shields.io/badge/OSD-144Hz%20WPF%20GPU-38bdf8?style=flat-square&labelColor=111111" alt="144Hz WPF OSD" />
     <img src="https://img.shields.io/badge/Frontend-Zero%20Dependencies-22c55e?style=flat-square&labelColor=111111" alt="Zero Dependencies" />
