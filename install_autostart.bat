@@ -2,16 +2,16 @@
 title Install VeloHUD Auto-Start (No UAC)
 cd /d "%~dp0"
 
-:: Auto-elevate ke Administrator (cukup 1 kali saat pasang Task Scheduler)
+:: Auto-elevate once to register the Windows Scheduled Task
 net session >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [UAC] Meminta izin Administrator untuk mendaftarkan Auto-Start...
+    echo [UAC] Requesting Administrator privileges to register Auto-Start...
     powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
     exit /b
 )
 
 echo ============================================================
-echo   VeloHUD - Install Auto-Start (Tanpa Popup UAC)
+echo   VeloHUD - Install Auto-Start (No UAC Prompt)
 echo ============================================================
 echo.
 
@@ -24,27 +24,27 @@ if "%PYW%"=="" (
     )
 )
 
-echo [1/2] Mendaftarkan Task Scheduler "VeloHUDAutoStart" (Run Highest)...
+echo [1/2] Registering Scheduled Task "VeloHUDAutoStart" (Run Highest)...
 powershell -NoProfile -Command ^
   "$action = New-ScheduledTaskAction -Execute '%PYW%' -Argument '\"%~dp0server.py\"' -WorkingDirectory '%~dp0'; " ^
   "$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; " ^
   "$principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest; " ^
   "$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1); " ^
   "Register-ScheduledTask -TaskName 'VeloHUDAutoStart' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null; " ^
-  "Write-Host '  [OK] Task VeloHUDAutoStart berhasil terdaftar!'"
+  "Write-Host '  [OK] Task VeloHUDAutoStart registered.'"
 
 echo.
-echo [2/2] Menjalankan server sekarang melalui Task Scheduler...
+echo [2/2] Starting server via Task Scheduler...
 schtasks /run /tn "VeloHUDAutoStart" >nul 2>&1
 timeout /t 2 /nobreak >nul
 
 echo.
 echo ============================================================
-echo   SELESAI! Mulai sekarang setiap kali Windows nyala/login:
-echo   - VeloHUD otomatis berjalan sebagai Administrator
-echo     TANPA popup UAC (NVML Fan RTX 3060 + DDC/CI langsung aktif)
-echo   - Ikon VeloHUD muncul di System Tray pojok kanan bawah
-echo   - Untuk melepas auto-start: jalankan uninstall_autostart.bat
+echo   DONE! On every Windows sign-in:
+echo   - VeloHUD starts automatically with Administrator privileges
+echo     without a UAC prompt (GPU fan control + DDC/CI ready).
+echo   - The VeloHUD icon appears in the Windows System Tray.
+echo   - To remove auto-start later, run uninstall_autostart.bat.
 echo ============================================================
 echo.
 pause

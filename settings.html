@@ -75,7 +75,7 @@
             <div class="bento-hero">
               <div>
                 <h1>Command Center</h1>
-                <p>Kontrol cepat kipas, power plan, gaya Custom OSD 144Hz, dan setelan sistem dalam satu layar.</p>
+                <p>Quick control for fans, power plans, 144Hz native OSD styles, and system settings in one place.</p>
               </div>
             </div>
 
@@ -89,7 +89,7 @@
                     </span>
                     <div>
                       <h3>Hardware &amp; Power</h3>
-                      <p>Profil kipas &amp; skema daya Windows aktif</p>
+                      <p>Active Windows power scheme &amp; fan profile</p>
                     </div>
                   </div>
                 </div>
@@ -122,7 +122,7 @@
                     </span>
                     <div>
                       <h3>Laptop OSD Style</h3>
-                      <p>Klik kartu untuk apply &amp; preview langsung di layar</p>
+                      <p>Click a style card to apply and preview live on screen</p>
                     </div>
                   </div>
                 </div>
@@ -190,7 +190,7 @@
                   </span>
                   <div>
                     <h3>Backup &amp; Reset</h3>
-                    <p>Simpan atau pulihkan setelan</p>
+                    <p>Export or restore your configuration</p>
                   </div>
                 </div>
                 <div class="preset-row">
@@ -248,7 +248,7 @@
             </div>
 
             <div class="stage-caption">
-              <span>Drag kartu untuk pindah &middot; Tarik sudut kanan-bawah untuk resize &middot; Klik kartu untuk edit di kanan</span>
+              <span>Drag cards to move &middot; Drag bottom-right corner to resize &middot; Click a card to edit on the right</span>
             </div>
           </section>
 
@@ -264,7 +264,7 @@
             <div class="insp-pane" id="dtabLayers">
               <div class="pane-banner">
                 <span>Layer Stack</span>
-                <span class="banner-hint">Drag atau &uarr;&darr;</span>
+                <span class="banner-hint">Drag or &uarr;&darr;</span>
               </div>
               <div class="insp-scroll">
                 <div class="layer-list" id="psLayersList"></div>
@@ -281,7 +281,7 @@
             <div class="bento-hero themes-hero">
               <div>
                 <h1>Themes &amp; Appearance</h1>
-                <p>Pilih palet warna, 12 gaya template visual, lockscreen studio, dan opsi OLED untuk iPhone kamu.</p>
+                <p>Customize color palettes, 12 visual templates, lockscreen studio, and OLED options for your iPhone.</p>
               </div>
               <div class="themes-summary" id="themesSummary">
                 <span class="ts-pill"><i class="ts-dot" id="tsPalDot"></i><b id="tsPalName">Crimson</b></span>
@@ -298,10 +298,10 @@
                   </span>
                   <div>
                     <h3>Color Palette</h3>
-                    <p>Klik untuk langsung mengganti aksen warna HUD &amp; Lockscreen</p>
+                    <p>Click to switch HUD &amp; lockscreen accent colors immediately</p>
                   </div>
                 </div>
-                <span class="themes-badge">5 PALET</span>
+                <span class="themes-badge">5 PALETTES</span>
               </div>
               <div class="palette-grid-wide" id="themePills"></div>
             </section>
@@ -314,10 +314,10 @@
                   </span>
                   <div>
                     <h3>Visual Templates</h3>
-                    <p>Preview mini untuk seluruh 12 gaya gauge &amp; kartu dashboard</p>
+                    <p>Live mini previews for all 12 dashboard gauge &amp; card templates</p>
                   </div>
                 </div>
-                <span class="themes-badge">12 GAYA</span>
+                <span class="themes-badge">12 STYLES</span>
               </div>
               <div class="tpl-grid-wide" id="tplGrid"></div>
             </section>
@@ -330,10 +330,10 @@
                   </span>
                   <div>
                     <h3>Lockscreen Studio</h3>
-                    <p>Atur ukuran jam, mode Italic, Pixel Cat interaktif, dan 16 pilihan font OLED</p>
+                    <p>Configure clock scale, Italic mode, interactive cat companion, and 16 OLED display fonts</p>
                   </div>
                 </div>
-                <span class="themes-badge">16 FONT</span>
+                <span class="themes-badge">16 FONTS</span>
               </div>
 
               <div class="lock-studio-grid">
@@ -347,8 +347,8 @@
                   </div>
                   <div class="sc-slider-row lock-scale-box">
                     <div class="sc-slider-head">
-                      <label for="lockScaleRange">Ukuran Jam</label>
-                      <button type="button" class="sc-slider-val" id="lockScaleVal" title="Klik untuk reset 100%" onclick="resetLockScale()">100%</button>
+                      <label for="lockScaleRange">Clock Size</label>
+                      <button type="button" class="sc-slider-val" id="lockScaleVal" title="Click to reset to 100%" onclick="resetLockScale()">100%</button>
                     </div>
                     <input class="sc-range" id="lockScaleRange" type="range" min="60" max="180" step="5" value="100" oninput="liveLockScale(this.value)" onchange="save()" />
                     <div class="lock-scale-ticks"><span>60%</span><span>100%</span><span>180%</span></div>
@@ -358,8 +358,8 @@
                 <div class="lock-subcard">
                   <div class="lock-sub-head">
                     <div>
-                      <span class="lock-sub-lbl">Poko Cat Companion</span>
-                      <p class="lock-sub-desc">Bisa di-elus, diangkat (dangle), kejar laser, &amp; naik ke jam</p>
+                      <span class="lock-sub-lbl">Lockscreen Cat Companion</span>
+                      <p class="lock-sub-desc">Pet, pick up (dangle), chase laser, peek &amp; perch on clock</p>
                     </div>
                     <input class="ios-switch" id="lockCatSwitch" type="checkbox" checked onchange="setLockCat(this.checked)" />
                   </div>
@@ -370,7 +370,7 @@
                     </button>
                     <button type="button" class="seg-btn cat-skin-btn" data-catskin="orange" onclick="setStyle('lock_cat_skin','orange')">
                       <span class="cat-sw" style="--s1:#fb923c;--s2:#ea580c;--se:#34d399;"></span>
-                      <b>Oren</b>
+                      <b>Orange</b>
                     </button>
                     <button type="button" class="seg-btn cat-skin-btn" data-catskin="black" onclick="setStyle('lock_cat_skin','black')">
                       <span class="cat-sw" style="--s1:#18181b;--s2:#3f3f46;--se:#c8ff2e;"></span>
@@ -378,13 +378,13 @@
                     </button>
                     <button type="button" class="seg-btn cat-skin-btn" data-catskin="accent" onclick="setStyle('lock_cat_skin','accent')">
                       <span class="cat-sw cat-sw-accent" id="catSwAccent" style="--s1:#c8ff2e;--s2:#18181b;--se:#09090b;"></span>
-                      <b>Tema</b>
+                      <b>Theme</b>
                     </button>
                   </div>
                 </div>
               </div>
 
-              <div class="lock-fonts-divider"><span>Pilih Font Jam</span></div>
+              <div class="lock-fonts-divider"><span>Display Clock Fonts</span></div>
               <div class="lock-font-grid" id="lockFontGrid"></div>
             </section>
 
@@ -396,21 +396,21 @@
                   </span>
                   <div>
                     <h3>Sensor Presets</h3>
-                    <p>Pilih kelengkapan data sensor dalam 1 klik</p>
+                    <p>Apply telemetry detail level in one click</p>
                   </div>
                 </div>
                 <div class="preset-cards">
                   <button type="button" class="preset-card" onclick="applyPreset('all')">
                     <strong>All Data</strong>
-                    <small>Semua metrik aktif</small>
+                    <small>All metrics enabled</small>
                   </button>
                   <button type="button" class="preset-card" onclick="applyPreset('gaming')">
                     <strong>Gaming</strong>
-                    <small>Suhu, clock &amp; watt</small>
+                    <small>Temps, clocks &amp; power</small>
                   </button>
                   <button type="button" class="preset-card" onclick="applyPreset('minimal')">
                     <strong>Minimal</strong>
-                    <small>Ringkas &amp; bersih</small>
+                    <small>Compact &amp; clean</small>
                   </button>
                 </div>
               </section>
@@ -422,7 +422,7 @@
                   </span>
                   <div>
                     <h3>Display &amp; OLED</h3>
-                    <p>Efek grafik dan proteksi burn-in layar OLED</p>
+                    <p>Visual effects and OLED burn-in protection</p>
                   </div>
                 </div>
                 <div class="opt-list" id="globalToggleRows"></div>
@@ -464,7 +464,7 @@
               </div>
             </div>
             <div class="stage-caption">
-              <span>Geser ke atas di iPhone untuk membuka Shortcuts &middot; Drag untuk susun &middot; Tarik sudut untuk resize</span>
+              <span>Swipe up on iPhone to open Shortcuts &middot; Drag to arrange &middot; Drag corner to resize</span>
             </div>
           </section>
 
@@ -499,8 +499,8 @@
                 <img id="wcMjpeg" width="1280" height="720" alt="Live iPhone Webcam" />
                 <div class="wc-empty" id="wcEmpty">
                   <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>
-                  <h3>Menunggu Kamera iPhone</h3>
-                  <p>Scan QR di kanan atau geser ke Slide 3 di Dashboard iPhone lalu tap tombol shutter.</p>
+                  <h3>Waiting for iPhone Camera</h3>
+                  <p>Scan the QR code on the right or swipe to Slide 3 on iPhone and tap the shutter button.</p>
                 </div>
               </div>
             </div>

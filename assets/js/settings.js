@@ -1244,7 +1244,7 @@ function renderLookPane() {
       return `
       <button type="button" class="lf-card ${curLf === f.key ? "active" : ""}" onclick="setStyle('lock_font','${f.key}')">
         <div class="lf-preview">
-          <span class="lf-date" style="${baseCss}">SEN &middot; 14 DES</span>
+          <span class="lf-date" style="${baseCss}">MON &middot; 14 DEC</span>
           <span class="lf-clock" style="${baseCss}font-size:${f.sz};">18<em>30</em></span>
         </div>
         <div class="lf-meta">
@@ -1714,14 +1714,14 @@ function renderShortcutInspector() {
       <div class="sc-slider-row">
         <div class="sc-slider-head">
           <label>Icon Size</label>
-          <span class="sc-slider-val" id="scIcoScaleVal" title="Klik untuk reset 100%" onclick="updSc(${i},'icon_scale',100)">${Number(s.icon_scale) || 100}%</span>
+          <span class="sc-slider-val" id="scIcoScaleVal" title="Click to reset to 100%" onclick="updSc(${i},'icon_scale',100)">${Number(s.icon_scale) || 100}%</span>
         </div>
         <input class="sc-range" type="range" min="50" max="180" step="5" value="${Number(s.icon_scale) || 100}" oninput="liveScScale(${i},'icon_scale',this.value,'scIcoScaleVal','--is')" onchange="save()" />
       </div>
       <div class="sc-slider-row">
         <div class="sc-slider-head">
           <label>Font Size</label>
-          <span class="sc-slider-val" id="scFontScaleVal" title="Klik untuk reset 100%" onclick="updSc(${i},'font_scale',100)">${Number(s.font_scale) || 100}%</span>
+          <span class="sc-slider-val" id="scFontScaleVal" title="Click to reset to 100%" onclick="updSc(${i},'font_scale',100)">${Number(s.font_scale) || 100}%</span>
         </div>
         <input class="sc-range" type="range" min="60" max="180" step="5" value="${Number(s.font_scale) || 100}" oninput="liveScScale(${i},'font_scale',this.value,'scFontScaleVal','--fs')" onchange="save()" />
       </div>
@@ -1741,7 +1741,7 @@ function renderShortcutInspector() {
       <div class="sc-slider-row">
         <div class="sc-slider-head">
           <label>Background Dim</label>
-          <span class="sc-slider-val" id="scBgDimVal" title="Klik untuk reset 35%" onclick="updSc(${i},'bg_dim',35)">${s.bg_dim != null ? Number(s.bg_dim) : 35}%</span>
+          <span class="sc-slider-val" id="scBgDimVal" title="Click to reset to 35%" onclick="updSc(${i},'bg_dim',35)">${s.bg_dim != null ? Number(s.bg_dim) : 35}%</span>
         </div>
         <input class="sc-range" type="range" min="0" max="90" step="5" value="${s.bg_dim != null ? Number(s.bg_dim) : 35}" oninput="liveScScale(${i},'bg_dim',this.value,'scBgDimVal','--bg-dim')" onchange="save()" />
       </div>` : ""}
@@ -1809,11 +1809,11 @@ async function extractScIcon(i) {
       renderShortcutEditor();
       save();
     } else {
-      alert("Gagal ekstrak ikon: " + (d.error || "File tidak dapat diakses."));
+      alert("Failed to extract icon: " + (d.error || "File is not accessible."));
       if (btn) { btn.disabled = false; btn.textContent = "Extract Icon"; }
     }
   } catch (err) {
-    alert("Error ekstrak ikon: " + err);
+    alert("Icon extraction error: " + err);
     if (btn) { btn.disabled = false; btn.textContent = "Extract Icon"; }
   }
 }

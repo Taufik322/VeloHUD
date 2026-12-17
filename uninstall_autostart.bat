@@ -11,6 +11,6 @@ if %errorlevel% neq 0 (
 schtasks /delete /tn "VeloHUDAutoStart" /f >nul 2>&1
 schtasks /delete /tn "MSIDashAutoStart" /f >nul 2>&1
 echo.
-echo [OK] Auto-Start VeloHUD telah dihapus.
+echo [OK] VeloHUD Auto-Start task has been removed.
 echo.
 pause

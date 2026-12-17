@@ -136,7 +136,7 @@
   <div id="dashBootOverlay">
     <div class="dbo-dot"></div>
     <div class="dbo-title" id="dboTitle">CONNECTING</div>
-    <div class="dbo-sub" id="dboSub">Menghubungkan ke telemetry PC…</div>
+    <div class="dbo-sub" id="dboSub">Connecting to PC telemetry…</div>
     <button type="button" class="dbo-btn" onclick="location.reload()">RETRY</button>
   </div>
 
@@ -722,7 +722,7 @@
                   </svg>
                 </div>
                 <b>iPhone Webcam</b>
-                <span>Tap shutter untuk mulai streaming ke PC</span>
+                <span>Tap shutter to start streaming to PC</span>
               </div>
 
               <!-- Top minimal HUD bar -->
@@ -787,11 +787,9 @@
               <!-- HTTPS Gate -->
               <div class="cam-https-gate" id="dashCamHttpsGate">
                 <div class="cam-https-box">
-                  <b>HTTPS Diperlukan untuk Kamera iPhone</b>
-                  <p>Safari iOS mewajibkan HTTPS untuk akses kamera. Tap tombol di bawah untuk membuka Dashboard
-                    versi
-                    HTTPS.</p>
-                  <a id="dashCamHttpsLink" href="#">Buka Dashboard HTTPS (:8781)</a>
+                  <b>HTTPS Required for iPhone Camera</b>
+                  <p>iOS Safari requires HTTPS for camera access. Tap the button below to open VeloHUD over HTTPS.</p>
+                  <a id="dashCamHttpsLink" href="#">Open VeloHUD HTTPS (:8781)</a>
                 </div>
               </div>
             </div>
@@ -968,15 +966,15 @@
       window._dashShowOffline = function (title, sub) {
         showOverlay(
           title || "SERVICE OFFLINE",
-          sub || "Service dashboard berhenti atau PC tidak merespons. Menunggu koneksi ulang…",
+          sub || "VeloHUD server stopped or PC is not responding. Waiting to reconnect…",
           true
         );
       };
       window.addEventListener("error", function (ev) {
-        if (!everReady) showOverlay("APP ERROR", (ev && ev.message) ? ev.message : "Gagal memuat script dashboard.", true);
+        if (!everReady) showOverlay("APP ERROR", (ev && ev.message) ? ev.message : "Failed to load dashboard script.", true);
       });
       setTimeout(function () {
-        if (!everReady) showOverlay("SERVICE OFFLINE", "Tidak dapat terhubung ke PC. Periksa Wi-Fi atau jalankan start_dashboard.bat.", true);
+        if (!everReady) showOverlay("SERVICE OFFLINE", "Unable to connect to PC. Check Wi-Fi or run start_dashboard.bat.", true);
       }, 4500);
     })();
   </script>

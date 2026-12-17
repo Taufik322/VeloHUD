@@ -2,55 +2,55 @@
 title Stop VeloHUD Services
 cd /d "%~dp0"
 
-:: Auto-elevate ke Administrator agar bisa menghentikan server.py yang berjalan elevated
+:: Auto-elevate to Administrator to stop elevated background processes
 net session >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [UAC] Meminta izin Administrator untuk menghentikan semua service...
+    echo [UAC] Requesting Administrator privileges to stop all services...
     powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
     exit /b
 )
 
 echo ============================================================
-echo   Menghentikan Semua Service VeloHUD
+echo   Stopping All VeloHUD Services
 echo ============================================================
 echo.
 
-echo [1/3] Menghentikan VeloHUD Server ^(port 8780 / 8781^)...
+echo [1/3] Stopping VeloHUD Server (ports 8780 / 8781)...
 set "FOUND_SRV=0"
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":8780 " ^| findstr "LISTENING"') do (
     set "FOUND_SRV=1"
-    echo   - Menghentikan PID %%P ^(port 8780^)...
+    echo   - Stopping PID %%P (port 8780)...
     taskkill /f /t /pid %%P >nul 2>&1
 )
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":8781 " ^| findstr "LISTENING"') do (
     set "FOUND_SRV=1"
-    echo   - Menghentikan PID %%P ^(port 8781^)...
+    echo   - Stopping PID %%P (port 8781)...
     taskkill /f /t /pid %%P >nul 2>&1
 )
 if "%FOUND_SRV%"=="0" (
-    echo   - Tidak ada server yang berjalan di port 8780 / 8781.
+    echo   - No server listening on ports 8780 / 8781.
 )
 
-echo [2/3] Menghentikan Native OSD Host ^& System Tray ^(osd_host.exe, tray_host.exe^)...
+echo [2/3] Stopping Native OSD Host ^& System Tray (osd_host.exe, tray_host.exe)...
 taskkill /f /im osd_host.exe >nul 2>&1
 taskkill /f /im tray_host.exe >nul 2>&1
-echo   - osd_host.exe ^& tray_host.exe dihentikan.
+echo   - Stopped osd_host.exe ^& tray_host.exe.
 
-echo [3/3] Membersihkan proses GPU monitor ^(typeperf.exe^)...
+echo [3/3] Cleaning up GPU telemetry helper (typeperf.exe)...
 taskkill /f /im typeperf.exe >nul 2>&1
 if %errorlevel%==0 (
-    echo   - typeperf.exe dihentikan.
+    echo   - Stopped typeperf.exe.
 ) else (
-    echo   - Tidak ada typeperf.exe yang berjalan.
+    echo   - No typeperf.exe process running.
 )
 
 timeout /t 1 /nobreak >nul
 echo.
 netstat -ano | findstr ":8780 " | findstr "LISTENING" >nul
 if %errorlevel%==0 (
-    echo [!] Peringatan: Port 8780 masih digunakan proses lain.
+    echo [WARN] Port 8780 is still in use by another process.
 ) else (
-    echo [OK] Semua service VeloHUD telah berhenti ^(port 8780 ^& 8781 kosong^).
+    echo [OK] All VeloHUD services stopped (ports 8780 ^& 8781 are free).
 )
 echo.
 pause

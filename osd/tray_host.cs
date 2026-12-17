@@ -126,14 +126,14 @@ namespace VeloHudTray
                 });
                 if (_tray != null)
                 {
-                    _tray.ShowBalloonTip(1800, "VeloHUD", "Dashboard server berhasil di-restart.", ToolTipIcon.Info);
+                    _tray.ShowBalloonTip(1800, "VeloHUD", "Server restarted successfully.", ToolTipIcon.Info);
                 }
             }
             catch (Exception ex)
             {
                 if (_tray != null)
                 {
-                    _tray.ShowBalloonTip(2500, "VeloHUD", "Gagal restart: " + ex.Message, ToolTipIcon.Error);
+                    _tray.ShowBalloonTip(2500, "VeloHUD", "Restart failed: " + ex.Message, ToolTipIcon.Error);
                 }
             }
         }
