@@ -14,6 +14,20 @@
 
 ---
 
+## Preview
+
+| Pure OLED Mobile HUD (Landscape) | OLED Standby Lockscreen &amp; 2D Cat |
+| :---: | :---: |
+| ![VeloHUD Mobile HUD](assets/preview/hud-landscape.png) | ![VeloHUD Standby Lockscreen with 2D Cat](assets/preview/lockscreen-cat.png) |
+| Real-time CPU, GPU, RAM, SSD, Network, Power Plan &amp; Fan Mode | Instant PC Lock sync with Nike-style clock &amp; interactive 2D vector cat |
+
+| VeloHUD Studio — Visual Layout Editor | VeloHUD Studio — Command Center |
+| :---: | :---: |
+| ![VeloHUD Studio Layout Editor](assets/preview/studio-layout.png) | ![VeloHUD Studio Overview](assets/preview/studio-overview.png) |
+| Drag-and-drop 12×6 grid editor with live iPhone preview | Hardware controls, 144Hz GPU OSD styles &amp; backup presets |
+
+---
+
 ## Highlights
 
 - **Live Hardware Telemetry HUD** — Real-time CPU, GPU, RAM, Disk I/O, Network, FPS, Battery, Fan Mode, and Power Plan with **5 color palettes** and **12 visual templates** (Pure Ring, Flat, Tachometer, Minimal, Liquid, Dot Matrix, and more).
