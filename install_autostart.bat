@@ -1,5 +1,5 @@
 @echo off
-title Install MSI Dashboard Auto-Start (No UAC)
+title Install VeloHUD Auto-Start (No UAC)
 cd /d "%~dp0"
 
 :: Auto-elevate ke Administrator (cukup 1 kali saat pasang Task Scheduler)
@@ -11,7 +11,7 @@ if %errorlevel% neq 0 (
 )
 
 echo ============================================================
-echo   MSI Dashboard - Install Auto-Start (Tanpa Popup UAC)
+echo   VeloHUD - Install Auto-Start (Tanpa Popup UAC)
 echo ============================================================
 echo.
 
@@ -41,9 +41,9 @@ timeout /t 2 /nobreak >nul
 echo.
 echo ============================================================
 echo   SELESAI! Mulai sekarang setiap kali Windows nyala/login:
-echo   - MSI Dashboard otomatis berjalan sebagai Administrator
+echo   - VeloHUD otomatis berjalan sebagai Administrator
 echo     TANPA popup UAC (NVML Fan RTX 3060 + DDC/CI langsung aktif)
-echo   - Ikon MSI Dash muncul di System Tray pojok kanan bawah
+echo   - Ikon VeloHUD muncul di System Tray pojok kanan bawah
 echo   - Untuk melepas auto-start: jalankan uninstall_autostart.bat
 echo ============================================================
 echo.

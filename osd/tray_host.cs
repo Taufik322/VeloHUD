@@ -31,12 +31,12 @@ namespace MsiDashTray
                 _dashDir = Directory.GetParent(exeDir.TrimEnd('\\')).FullName;
 
                 _tray = new NotifyIcon();
-                _tray.Text = "MSI Pure Monitor (Dashboard)";
+                _tray.Text = "VeloHUD (Dashboard)";
                 _tray.Icon = LoadTrayIcon();
                 _tray.Visible = true;
 
                 ContextMenuStrip menu = new ContextMenuStrip();
-                menu.Items.Add("Open MSI Studio (Settings)", null, (s, e) => OpenUrl("http://127.0.0.1:8780/settings.html"));
+                menu.Items.Add("Open VeloHUD Studio (Settings)", null, (s, e) => OpenUrl("http://127.0.0.1:8780/settings.html"));
                 menu.Items.Add("Open Dashboard (Web)", null, (s, e) => OpenUrl("http://127.0.0.1:8780/dash"));
                 menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("Restart Dashboard Server", null, (s, e) => RestartServer());
@@ -126,14 +126,14 @@ namespace MsiDashTray
                 });
                 if (_tray != null)
                 {
-                    _tray.ShowBalloonTip(1800, "MSI Pure Monitor", "Dashboard server berhasil di-restart.", ToolTipIcon.Info);
+                    _tray.ShowBalloonTip(1800, "VeloHUD", "Dashboard server berhasil di-restart.", ToolTipIcon.Info);
                 }
             }
             catch (Exception ex)
             {
                 if (_tray != null)
                 {
-                    _tray.ShowBalloonTip(2500, "MSI Pure Monitor", "Gagal restart: " + ex.Message, ToolTipIcon.Error);
+                    _tray.ShowBalloonTip(2500, "VeloHUD", "Gagal restart: " + ex.Message, ToolTipIcon.Error);
                 }
             }
         }

@@ -1,5 +1,5 @@
 @echo off
-title Stop MSI Dashboard Services
+title Stop VeloHUD Services
 cd /d "%~dp0"
 
 :: Auto-elevate ke Administrator agar bisa menghentikan server.py yang berjalan elevated
@@ -11,7 +11,7 @@ if %errorlevel% neq 0 (
 )
 
 echo ============================================================
-echo   Menghentikan Semua Service MSI Dashboard
+echo   Menghentikan Semua Service VeloHUD
 echo ============================================================
 echo.
 
@@ -50,7 +50,7 @@ netstat -ano | findstr ":8780 " | findstr "LISTENING" >nul
 if %errorlevel%==0 (
     echo [!] Peringatan: Port 8780 masih digunakan proses lain.
 ) else (
-    echo [OK] Semua service MSI Dashboard telah berhenti ^(port 8780 ^& 8781 kosong^).
+    echo [OK] Semua service VeloHUD telah berhenti ^(port 8780 ^& 8781 kosong^).
 )
 echo.
 pause
