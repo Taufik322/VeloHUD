@@ -1,14 +1,10 @@
-// Kawaii 2D Vector Cat Engine for OLED Lockscreen (Zero Dependencies)
-// Unified organic bezier silhouette (Neko Atsume / Mofusand / Poko aesthetic),
-// real feline behaviors: butt-wiggle pounce, graceful trot, loaf, curl-sleep, face-wash groom,
-// knead, stretch, wave, meow bubble, bottom peek, liquid-cat dangle, laser chase & firefly hunt.
+// 2D vector lockscreen cat companion (HTML5 Canvas)
 (function () {
   const CAT_W = 84, CAT_H = 84;
   const HIT_HW = 20, HIT_HH = 20;
 
   function getCoat(skin) {
     if (skin === "orange") {
-      // Warm cream-ginger tabby (soft pastel-warm kawaii palette, pops beautifully on pure black OLED)
       return {
         fur: "#f7b267", furHi: "#fbd097", shade: "#e09145", stripe: "#c4682b",
         belly: "#fffaf0", earIn: "#f9b4b8", blush: "#f99ba5", nose: "#f28492",
@@ -17,7 +13,6 @@
       };
     }
     if (skin === "black") {
-      // Sleek OLED Black Kitten with luminous lime-gold eyes & soft charcoal rim
       return {
         fur: "#23252f", furHi: "#323644", shade: "#181a22", stripe: "#2f3340",
         belly: "#333746", earIn: "#f48fb1", blush: "#f472b6", nose: "#f472b6",
@@ -34,7 +29,6 @@
         isTabby: true, isTux: false,
       };
     }
-    // Classic Tuxedo Kitten (rich slate-black coat + snow-white bib, muzzle & paws)
     return {
       fur: "#343948", furHi: "#464d61", shade: "#252936", stripe: "#1f222d",
       belly: "#fffdf9", earIn: "#f8b4be", blush: "#f99aa8", nose: "#f28492",
@@ -297,7 +291,6 @@
     return false;
   }
 
-  // Real cat butt-wiggle anticipation before leaping!
   function queueJump(ex, ey, nextState, isPerch, quick) {
     cat.state = "wiggle";
     cat.timer = quick ? 0.22 : 0.42;
@@ -407,7 +400,6 @@
       }
     }
     if (r < 0.94) {
-      // Walk off a screen edge to hide, then peek back in from left / right / bottom / top!
       const sides = ["left", "right", "bottom", "left", "right", "top"];
       const side = sides[Math.floor(Math.random() * sides.length)];
       cat.peekSide = side;
@@ -611,7 +603,6 @@
 
     if (cat.state === "hide_wait") {
       if (cat.timer <= 0) {
-        // Optionally surprise-switch to the opposite side edge!
         if (Math.random() < 0.35) {
           if (cat.peekSide === "left") cat.peekSide = "right";
           else if (cat.peekSide === "right") cat.peekSide = "left";
@@ -810,15 +801,11 @@
     if (cat.timer <= 0) pickNextAction();
   }
 
-  // =========================================================================
-  // KAWAII 2D VECTOR FELINE ILLUSTRATOR (Unified Organic Silhouettes)
-  // =========================================================================
   function sf(fill, stroke, lw) {
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2.5; ctx.stroke(); }
   }
 
-  // Soft S-curved fluffy feline tail with rounded tip & white dip
   function drawFluffyTail(coat, bx, by, sway, mode) {
     ctx.save();
     ctx.translate(bx, by);
@@ -829,14 +816,12 @@
     if (mode === "wrap") {
       c1x = 16; c1y = 6; c2x = 22; c2y = -6; tx = 13; ty = -10 + Math.sin(sway) * 2;
     } else if (mode === "high") {
-      // Classic happy '?' upright cat tail while walking
       const w = Math.sin(sway) * 5;
       c1x = -10; c1y = -4; c2x = -16 + w * 0.5; c2y = -22; tx = -6 + w; ty = -25;
     } else if (mode === "twitch") {
       const w = Math.sin(sway) * 8;
       c1x = -12; c1y = 2; c2x = -20; c2y = -8 + w * 0.4; tx = -14 + w; ty = -14;
     } else {
-      // Lazy side curl with flicking tip
       const w = Math.sin(sway) * 5;
       c1x = 15; c1y = 3; c2x = 22; c2y = -11; tx = 15 + w; ty = -17 + Math.cos(sway) * 2.5;
     }
@@ -852,13 +837,11 @@
     ctx.lineWidth = 6.6;
     ctx.stroke();
 
-    // Soft white tail tip
     ctx.beginPath();
     ctx.arc(tx, ty, 3.2, 0, Math.PI * 2);
     ctx.fillStyle = coat.belly;
     ctx.fill();
 
-    // Cute tabby ring on tail
     if (coat.isTabby && mode !== "wrap") {
       const mx = (c1x + c2x + tx) / 3;
       const my = (c1y + c2y + ty) / 3;
@@ -870,7 +853,6 @@
     ctx.restore();
   }
 
-  // Cute organic feline paw (soft rounded mitten + 3 subtle toe curves, optional pink paw bean!)
   function drawMittenPaw(coat, px, py, rot, showBean) {
     ctx.save();
     ctx.translate(px, py);
@@ -898,7 +880,6 @@
     ctx.restore();
   }
 
-  // Graceful tapered feline leg (wider soft thigh/shoulder tapering to a white sock paw)
   function drawCatLeg(coat, hx, hy, len, ang, isFar, showBean) {
     ctx.save();
     ctx.translate(hx, hy);
@@ -914,18 +895,15 @@
     ctx.quadraticCurveTo(topW * 0.95, len * 0.55, topW, -1);
     ctx.closePath();
 
-    // Fill fur
     ctx.fillStyle = isFar ? coat.shade : coat.fur;
     ctx.fill();
 
-    // White sock at bottom 36%
     ctx.save();
     ctx.clip();
     ctx.fillStyle = coat.belly;
     ctx.fillRect(-topW - 2, len * 0.62, topW * 2 + 4, len * 0.6);
     ctx.restore();
 
-    // Crisp outline (open slightly at top if near-side so it blends softly into body)
     ctx.beginPath();
     ctx.moveTo(-topW, 1);
     ctx.quadraticCurveTo(-topW * 0.95, len * 0.55, -botW, len - 2);
@@ -951,7 +929,6 @@
     ctx.restore();
   }
 
-  // UNIFIED KAWAII CAT HEAD: ears flow organically out of the mochi-soft head silhouette!
   function drawKawaiiHead(coat, hx, hy, tilt, mood, isBlink) {
     ctx.save();
     ctx.translate(hx, hy);
@@ -961,27 +938,19 @@
 
     const earDrop = (mood === "wiggle" || mood === "crouch") ? 2.5 : 0;
 
-    // 1. Unified single-path head + organic flowing ears (NO pasted triangles!)
     ctx.beginPath();
     ctx.moveTo(-8, -14);
-    // Left ear flowing smoothly up from crown
     ctx.quadraticCurveTo(-15, -26 + earDrop, -18.5, -21 + earDrop);
     ctx.quadraticCurveTo(-20.5, -15, -19.5, -6);
-    // Soft mochi left cheek
     ctx.bezierCurveTo(-22.5, 2, -20, 12.5, -10.5, 14.8);
-    // Chin
     ctx.quadraticCurveTo(0, 16.4, 10.5, 14.8);
-    // Soft mochi right cheek
     ctx.bezierCurveTo(20, 12.5, 22.5, 2, 19.5, -6);
-    // Right ear flowing smoothly up
     ctx.quadraticCurveTo(20.5, -15, 18.5, -21 + earDrop);
     ctx.quadraticCurveTo(15, -26 + earDrop, 8, -14);
-    // Crown curve between ears
     ctx.quadraticCurveTo(0, -15.8, -8, -14);
     ctx.closePath();
     sf(coat.fur, coat.outline, 2.5);
 
-    // 2. Soft inner ear blush triangles (nestled gently inside ears)
     ctx.fillStyle = coat.earIn;
     ctx.beginPath();
     ctx.moveTo(-11, -13.5);
@@ -997,7 +966,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // 3. Tuxedo white cheek-muzzle mask OR soft cream chin highlight
     if (coat.isTux) {
       ctx.fillStyle = coat.belly;
       ctx.beginPath();
@@ -1009,7 +977,6 @@
       ctx.closePath();
       ctx.fill();
     } else if (coat.isTabby) {
-      // Soft cream lower muzzle blush
       ctx.fillStyle = coat.belly;
       ctx.globalAlpha = 0.85;
       ctx.beginPath();
@@ -1018,7 +985,6 @@
       ctx.globalAlpha = 1;
     }
 
-    // 4. Tabby forehead 3 soft stripes + tiny cheek marks
     if (coat.isTabby) {
       ctx.strokeStyle = coat.stripe;
       ctx.lineWidth = 2.2;
@@ -1034,7 +1000,6 @@
       ctx.stroke();
     }
 
-    // 5. Soft rosy oval cheek blushes (placed low & wide!)
     ctx.fillStyle = coat.blush;
     ctx.globalAlpha = 0.55;
     ctx.beginPath();
@@ -1043,7 +1008,6 @@
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // 6. KAWAII WIDE-SET LOW EYES (Golden ratio: eyes at y=2.5, wide at ±9.0!)
     const eyeY = 2.4;
     if (mood === "sleep" || mood === "yawn") {
       ctx.strokeStyle = coat.outline;
@@ -1055,7 +1019,6 @@
       ctx.arc(8.8, eyeY + 0.5, 3.4, 0.12 * Math.PI, 0.88 * Math.PI);
       ctx.stroke();
     } else if (mood === "happy" || mood === "purr" || mood === "knead" || mood === "groom" || mood === "stretch") {
-      // Adorable happy curved ^ ^ eyes
       ctx.strokeStyle = coat.outline;
       ctx.lineWidth = 2.3;
       ctx.beginPath();
@@ -1072,7 +1035,6 @@
       ctx.moveTo(5.6, eyeY + 0.8); ctx.lineTo(12, eyeY + 0.8);
       ctx.stroke();
     } else {
-      // Big glossy kawaii cat eyes with subtle iris crescent + dual white sparkles!
       const dilated = (mood === "wiggle" || mood === "startle" || mood === "peek" || mood === "dangle" || mood === "chase_laser");
       const er = dilated ? 4.8 : 4.2;
       const ox = Math.max(-1.4, Math.min(1.4, cat.lookX * 0.6));
@@ -1088,24 +1050,20 @@
         ctx.beginPath();
         ctx.arc(ex + ox, eyeY + oy, er, 0, Math.PI * 2);
         ctx.fill();
-        // Warm lower iris tint
         ctx.fillStyle = coat.iris;
         ctx.beginPath();
         ctx.arc(ex + ox, eyeY + oy + 1.4, er * 0.56, 0.1 * Math.PI, 0.9 * Math.PI);
         ctx.fill();
-        // Large upper-left sparkle
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.arc(ex + ox - 1.5, eyeY + oy - 1.5, 1.75, 0, Math.PI * 2);
         ctx.fill();
-        // Tiny lower-right sparkle
         ctx.beginPath();
         ctx.arc(ex + ox + 1.5, eyeY + oy + 1.4, 0.85, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // 7. Tiny pink button nose RIGHT BETWEEN the lower half of the eyes!
     ctx.fillStyle = coat.nose;
     ctx.beginPath();
     ctx.moveTo(-1.8, 4.4);
@@ -1113,7 +1071,6 @@
     ctx.quadraticCurveTo(0, 6.7, -1.8, 4.4);
     ctx.fill();
 
-    // 8. Adorable petite 'ω' cat mouth right under nose (or open pink mouth for meow/yawn)
     ctx.strokeStyle = coat.outline;
     ctx.lineWidth = 1.75;
     if (mood === "yawn" || mood === "meow") {
@@ -1128,7 +1085,6 @@
       ctx.stroke();
     }
 
-    // 9. Delicate slightly-curved cat whiskers
     ctx.strokeStyle = coat.outline;
     ctx.lineWidth = 1.35;
     ctx.globalAlpha = 0.72;
@@ -1150,10 +1106,8 @@
     const isBlink = (t % 4.3) > 4.14;
     const breath = Math.sin(t * 2.6) * 0.028;
 
-    // 0. HIDDEN OFF-SCREEN (suspense pause before peeking!)
     if (st === "hide_wait") return;
 
-    // 1. PEEKING from left, right, bottom, or top screen edge!
     if (st === "peek") {
       const [px, py] = getPeekCoords();
       const rot = cat.peekSide === "left" ? Math.PI * 0.5
@@ -1169,7 +1123,6 @@
       return;
     }
 
-    // 2. CURLED SLEEPING CINNAMON-ROLL
     if (st === "sleep" || st === "perch_sleep") {
       ctx.save();
       ctx.translate(cx, cy + 12);
@@ -1193,13 +1146,11 @@
       return;
     }
 
-    // 3. COZY CAT LOAF
     if (st === "loaf" || st === "perch_loaf") {
       ctx.save();
       ctx.translate(cx, cy + 8);
       ctx.scale(cat.squishX * (1 + breath), cat.squishY * (1 - breath));
       drawFluffyTail(coat, 16, 9, t * 1.8, "wrap");
-      // Soft rounded bread-loaf torso
       ctx.beginPath();
       ctx.moveTo(-20, 12);
       ctx.bezierCurveTo(-22, -4, -12, -10, 0, -10);
@@ -1207,7 +1158,6 @@
       ctx.quadraticCurveTo(0, 17.5, -20, 12);
       ctx.closePath();
       sf(coat.fur, coat.outline, 2.5);
-      // White fluffy chest
       ctx.beginPath();
       ctx.ellipse(0, 9, 9, 6.5, 0, 0, Math.PI * 2);
       ctx.fillStyle = coat.belly;
@@ -1219,13 +1169,11 @@
       return;
     }
 
-    // 4. LIQUID-CAT DANGLE (picked up by user!)
     if (st === "dangle") {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(Math.max(-0.42, Math.min(0.42, cat.dangleSwing)));
       drawFluffyTail(coat, 9, 25, t * 8, "idle");
-      // Long liquid stretched cat torso
       ctx.beginPath();
       ctx.roundRect(-12, -4, 24, 34, 12);
       sf(coat.fur, coat.outline, 2.5);
@@ -1243,14 +1191,12 @@
       return;
     }
 
-    // 5. REAL FELINE YOGA STRETCH (butt high, front paws extended far forward!)
     if (st === "stretch") {
       ctx.save();
       ctx.translate(cx, cy + 4);
       ctx.scale(cat.facing, 1);
       drawFluffyTail(coat, -18, -5, t * 4, "high");
       drawCatLeg(coat, -14, 4, 17, 0.1, true, false);
-      // Graceful scooped cat spine
       ctx.beginPath();
       ctx.moveTo(-18, -4);
       ctx.bezierCurveTo(-10, -12, 2, 0, 14, 6);
@@ -1264,7 +1210,6 @@
       return;
     }
 
-    // 6. REAL CAT BUTT-WIGGLE BEFORE POUNCE (front low, butt high wiggling!)
     if (st === "wiggle") {
       const wig = Math.sin(t * 34) * 2.8;
       ctx.save();
@@ -1285,7 +1230,6 @@
       return;
     }
 
-    // 7. SIDE-VIEW FELINE TROT / JUMP / SCRATCH (organic bean body + graceful striding legs + upright '?' tail!)
     const isMoving = st === "walk" || st === "hide_walk" || st === "perch_walk" || st === "chase_laser" || st === "chase_fly";
     if (isMoving || st === "jump" || st === "scratch") {
       const bob = isMoving ? -Math.abs(Math.sin(cat.stridePhase * Math.PI * 0.5)) * 3.0 : 0;
@@ -1296,14 +1240,11 @@
       ctx.translate(cx, cy + 1 + bob);
       ctx.scale(cat.facing * (st === "jump" ? 0.94 : cat.squishX), st === "jump" ? 1.08 : cat.squishY);
 
-      // Happy upright '?' cat tail
       drawFluffyTail(coat, -16, 1, t * (st === "chase_laser" ? 10 : 4.5), st === "chase_laser" ? "twitch" : "high");
 
-      // Far-side legs (darker shade for clean 3D depth)
       drawCatLeg(coat, -11, 9, legLen, st === "jump" ? 0.72 : -swing, true, false);
       drawCatLeg(coat, 8, 9, legLen, st === "jump" ? -0.78 : swing, true, false);
 
-      // Organic feline bean torso (smooth chest + soft curved spine + tucked belly)
       ctx.beginPath();
       ctx.moveTo(-16, 2);
       ctx.bezierCurveTo(-16, -8, -4, -9, 10, -5);
@@ -1312,13 +1253,11 @@
       ctx.closePath();
       sf(coat.fur, coat.outline, 2.5);
 
-      // Soft cream tummy
       ctx.beginPath();
       ctx.ellipse(1, 11.5, 10.5, 4.2, 0, 0, Math.PI * 2);
       ctx.fillStyle = coat.belly;
       ctx.fill();
 
-      // Back tabby stripes
       if (coat.isTabby) {
         ctx.strokeStyle = coat.stripe;
         ctx.lineWidth = 2.3;
@@ -1329,7 +1268,6 @@
         ctx.stroke();
       }
 
-      // Near-side legs (graceful stride, or swiping paw when scratching/laser!)
       drawCatLeg(coat, -7, 9, legLen, st === "jump" ? 0.56 : swing, false, false);
       if (st === "scratch" || (st === "chase_laser" && Math.hypot(cat.tx - cat.x, cat.ty - cat.y) < 28)) {
         const swipe = Math.sin(t * 22) * 0.35;
@@ -1343,7 +1281,6 @@
       return;
     }
 
-    // 8. CLASSIC CUTE SITTING CAT (sit, perch_sit, purr, knead, groom, yawn, wave, meow, startle, happy, land)
     const purrVib = st === "purr" ? Math.sin(t * 42) * 1.0 : 0;
     const hopY = (st === "startle" || st === "happy")
       ? -Math.abs(Math.sin(t * (st === "startle" ? 10 : 8))) * (st === "startle" ? 16 : 9)
@@ -1353,10 +1290,8 @@
     ctx.translate(cx + purrVib, cy + 2 + hopY);
     ctx.scale(cat.squishX * (1 + breath), cat.squishY * (1 - breath));
 
-    // Tail curving gracefully around the side
     drawFluffyTail(coat, 13, 14, t * (st === "purr" || st === "happy" ? 6.5 : 2.5), "idle");
 
-    // Soft teardrop feline sitting body (narrower shoulders, plump rounded haunches!)
     ctx.beginPath();
     ctx.moveTo(-11, -3);
     ctx.bezierCurveTo(-18, 6, -19, 20, -10, 22);
@@ -1365,17 +1300,14 @@
     ctx.closePath();
     sf(coat.fur, coat.outline, 2.5);
 
-    // Warm cream chest fluff bib
     ctx.beginPath();
     ctx.ellipse(0, 10, 8.8, 10.5, 0, 0, Math.PI * 2);
     ctx.fillStyle = coat.belly;
     ctx.fill();
 
-    // Cute tucked hind paws peeking at bottom sides
     drawMittenPaw(coat, -13, 21.5, 0.22, false);
     drawMittenPaw(coat, 13, 21.5, -0.22, false);
 
-    // Graceful slender front legs planted neatly together
     if (st === "knead") {
       const k1 = Math.sin(t * 10) * 2.8;
       drawCatLeg(coat, -5.8, 8 + k1, 15.5, 0.05, false, false);
