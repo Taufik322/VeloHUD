@@ -10,13 +10,13 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="VeloHUD" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png?v=5" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=5" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png?v=1.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=1.0" />
   <link rel="manifest" href="/manifest.json" />
   <title>VeloHUD</title>
   <style>
-    /* Critical Pure OLED Boot / Offline / Error Shield — MUST load first before any external CSS/fonts (0 FOUC, 0 blink) */
+    /* Inline boot shield to prevent flash before external CSS loads */
     html,
     body {
       background: #000000 !important;
@@ -124,7 +124,7 @@
       display: inline-block;
     }
   </style>
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=ip44" />
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" media="print" onload="this.media='all'"
@@ -132,7 +132,7 @@
 </head>
 
 <body>
-  <!-- PURE OLED BOOT / OFFLINE / ERROR FALLBACK OVERLAY (first element in body = 0 FOUC) -->
+  <!-- Boot / offline status overlay -->
   <div id="dashBootOverlay">
     <div class="dbo-dot"></div>
     <div class="dbo-title" id="dboTitle">CONNECTING</div>
@@ -981,8 +981,8 @@
     })();
   </script>
 
-  <script src="assets/js/lock_cat.js?v=ip49"></script>
-  <script src="assets/js/dashboard.js?v=ip41"></script>
+  <script src="assets/js/lock_cat.js?v=1.0"></script>
+  <script src="assets/js/dashboard.js?v=1.0"></script>
 </body>
 
 </html>
