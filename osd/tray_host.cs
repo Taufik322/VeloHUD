@@ -59,6 +59,7 @@ namespace VeloHudTray
             menu.ShowImageMargin = false;
             menu.ShowCheckMargin = false;
             menu.AutoSize = true;
+            menu.MinimumSize = new Size(236, 0);
             menu.Padding = new Padding(6, 7, 6, 7);
             menu.BackColor = Color.FromArgb(16, 18, 24);
             menu.ForeColor = Color.FromArgb(241, 245, 249);
@@ -70,7 +71,7 @@ namespace VeloHudTray
                 Enabled = false,
                 Tag = "header",
                 AutoSize = false,
-                Size = new Size(218, 28)
+                Size = new Size(224, 28)
             };
             menu.Items.Add(header);
             menu.Items.Add(new ToolStripSeparator());
@@ -92,7 +93,7 @@ namespace VeloHudTray
             ToolStripMenuItem item = new ToolStripMenuItem(text, null, onClick);
             item.Tag = tag;
             item.AutoSize = false;
-            item.Size = new Size(218, 32);
+            item.Size = new Size(224, 32);
             item.Padding = new Padding(0);
             item.Margin = new Padding(0, 1, 0, 1);
             return item;
@@ -244,19 +245,16 @@ namespace VeloHudTray
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         {
-            using (Pen pen = new Pen(BorderColor, 1f))
-            {
-                Rectangle r = new Rectangle(0, 0, e.AffectedBounds.Width - 1, e.AffectedBounds.Height - 1);
-                e.Graphics.DrawRectangle(pen, r);
-            }
+            // Native Windows 11 DWM draws the crisp rounded border via DWMWA_BORDER_COLOR
         }
 
         protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
         {
             int y = e.Item.Height / 2;
+            int w = Math.Min(e.Item.Width, e.ToolStrip.DisplayRectangle.Width);
             using (Pen pen = new Pen(SepColor, 1f))
             {
-                e.Graphics.DrawLine(pen, 10, y, e.Item.Width - 10, y);
+                e.Graphics.DrawLine(pen, 10, y, w - 10, y);
             }
         }
 
@@ -265,23 +263,22 @@ namespace VeloHudTray
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             string tag = e.Item.Tag as string;
+            int itemW = Math.Min(e.Item.Width, e.ToolStrip.DisplayRectangle.Width);
 
             if (tag == "header")
             {
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-                // Live lime status dot
                 using (SolidBrush dot = new SolidBrush(LimeAccent))
                     g.FillEllipse(dot, 12, 10, 7, 7);
 
                 using (Font fBrand = new Font("Segoe UI", 8.5f, FontStyle.Bold))
-                using (SolidBrush br = new SolidBrush(TextPrimary))
-                    g.DrawString("VELOHUD", fBrand, br, 26, 6);
+                {
+                    TextRenderer.DrawText(g, "VELOHUD", fBrand, new Rectangle(25, 0, itemW - 90, e.Item.Height), TextPrimary, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+                }
 
                 using (Font fTag = new Font("Segoe UI", 7.5f, FontStyle.Bold))
-                using (SolidBrush brM = new SolidBrush(TextMuted))
                 {
-                    SizeF sz = g.MeasureString("ONLINE", fTag);
-                    g.DrawString("ONLINE", fTag, brM, e.Item.Width - sz.Width - 10, 7);
+                    TextRenderer.DrawText(g, "ONLINE", fTag, new Rectangle(0, 0, itemW - 12, e.Item.Height), TextMuted, TextFormatFlags.VerticalCenter | TextFormatFlags.Right);
                 }
                 return;
             }
@@ -289,7 +286,7 @@ namespace VeloHudTray
             bool isDanger = tag == "exit";
             if (e.Item.Selected)
             {
-                Rectangle pill = new Rectangle(2, 1, e.Item.Width - 4, e.Item.Height - 2);
+                Rectangle pill = new Rectangle(2, 1, itemW - 4, e.Item.Height - 2);
                 using (GraphicsPath path = RoundedRect(pill, 7))
                 using (SolidBrush bg = new SolidBrush(isDanger ? DangerHoverBg : HoverBg))
                 {
@@ -302,7 +299,6 @@ namespace VeloHudTray
                 }
             }
 
-            // Draw crisp vector icon on the left
             Color icoCol = isDanger
                 ? (e.Item.Selected ? DangerColor : Color.FromArgb(220, 110, 128))
                 : (e.Item.Selected ? LimeAccent : TextMuted);
