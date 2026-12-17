@@ -75,6 +75,18 @@
 
 ---
 
+## Optional Add-ons (Unlock Full Potential)
+
+VeloHUD works out of the box after running `setup.bat`, and you can install these optional tools to unlock extra hardware capabilities:
+
+| Software | Purpose | Without It |
+| :--- | :--- | :--- |
+| **[MSI Afterburner](https://www.msi.com/Landing/afterburner/graphics-cards)** | Detailed CPU/GPU temperature, clock, wattage &amp; FPS telemetry (`MAHMSharedMemory`) | Falls back automatically to `nvidia-smi` &amp; Windows WMI |
+| **[OBS Studio](https://obsproject.com/)** | Routes the **Wireless iPhone Webcam** (`/cam`) into OBS Virtual Camera for Zoom, Meet &amp; Discord | All HUD, Control Center &amp; Lockscreen features still work |
+| **[Git for Windows](https://git-scm.com/downloads/win)** *(or OpenSSL)* | Auto-generates local HTTPS certificates (`:8781`) for trusted iOS PWA &amp; Webcam | Runs over local HTTP (`:8780`) |
+
+---
+
 ## Compiling Native C# Helpers
 
 ```powershell
