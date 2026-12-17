@@ -1,5 +1,5 @@
 @echo off
-title MSI Dashboard - Setup Komputer Baru
+title VeloHUD - Setup Komputer Baru
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
@@ -12,7 +12,7 @@ if %errorlevel% neq 0 (
 )
 
 echo ============================================================
-echo   MSI Dashboard & Webcam - Setup Pertama Kali (PC Baru)
+echo   VeloHUD & Webcam - Setup Pertama Kali (PC Baru)
 echo ============================================================
 echo.
 
@@ -93,7 +93,7 @@ echo.
 echo ============================================================
 echo   SETUP SELESAI! Dashboard siap digunakan di PC ini:
 echo ============================================================
-powershell -NoProfile -Command "$ip = $null; try { $ip = (Find-NetRoute -RemoteIPAddress '8.8.8.8' -ErrorAction Stop | Select-Object -First 1).IPAddress } catch {}; if (-not $ip) { $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|VirtualBox|VMware|vEthernet|WSL|Hyper-V|Bluetooth' -and $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '192.168.56.1' } | Select-Object -First 1).IPAddress }; if (-not $ip) { $ip = '127.0.0.1' }; Write-Host ('  MSI Studio (PC)      : http://127.0.0.1:8780/settings.html'); Write-Host ('  Dashboard HTTPS (HP) : https://' + $ip + ':8781/dash'); Write-Host ('  Dashboard HTTP  (HP) : http://' + $ip + ':8780/dash'); Write-Host ('  Cert CA (HP baru)    : http://' + $ip + ':8780/ca.crt')"
+powershell -NoProfile -Command "$ip = $null; try { $ip = (Find-NetRoute -RemoteIPAddress '8.8.8.8' -ErrorAction Stop | Select-Object -First 1).IPAddress } catch {}; if (-not $ip) { $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|VirtualBox|VMware|vEthernet|WSL|Hyper-V|Bluetooth' -and $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '192.168.56.1' } | Select-Object -First 1).IPAddress }; if (-not $ip) { $ip = '127.0.0.1' }; Write-Host ('  VeloHUD Studio (PC)      : http://127.0.0.1:8780/settings.html'); Write-Host ('  Dashboard HTTPS (HP) : https://' + $ip + ':8781/dash'); Write-Host ('  Dashboard HTTP  (HP) : http://' + $ip + ':8780/dash'); Write-Host ('  Cert CA (HP baru)    : http://' + $ip + ':8780/ca.crt')"
 echo.
 echo Tips opsional di PC baru:
 echo  - Install MSI Afterburner jika ingin baca suhu CPU/GPU detail.

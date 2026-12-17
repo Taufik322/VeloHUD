@@ -30,6 +30,6 @@ timeout /t 2 /nobreak >nul
 
 echo.
 echo Buka di browser HP Anda (WiFi yang sama):
-powershell -NoProfile -Command "$ip = $null; try { $ip = (Find-NetRoute -RemoteIPAddress '8.8.8.8' -ErrorAction Stop | Select-Object -First 1).IPAddress } catch {}; if (-not $ip) { $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|VirtualBox|VMware|vEthernet|WSL|Hyper-V|Bluetooth' -and $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '192.168.56.1' } | Select-Object -First 1).IPAddress }; if (-not $ip) { $ip = '127.0.0.1' }; Write-Host ('  HTTPS (HP/Kamera) : https://' + $ip + ':8781/dash'); Write-Host ('  HTTP  (HP)        : http://' + $ip + ':8780/dash'); Write-Host ('  MSI Studio (PC)   : http://127.0.0.1:8780/settings.html')"
+powershell -NoProfile -Command "$ip = $null; try { $ip = (Find-NetRoute -RemoteIPAddress '8.8.8.8' -ErrorAction Stop | Select-Object -First 1).IPAddress } catch {}; if (-not $ip) { $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|VirtualBox|VMware|vEthernet|WSL|Hyper-V|Bluetooth' -and $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '192.168.56.1' } | Select-Object -First 1).IPAddress }; if (-not $ip) { $ip = '127.0.0.1' }; Write-Host ('  HTTPS (HP/Kamera) : https://' + $ip + ':8781/dash'); Write-Host ('  HTTP  (HP)        : http://' + $ip + ':8780/dash'); Write-Host ('  VeloHUD Studio (PC)   : http://127.0.0.1:8780/settings.html')"
 echo.
 pause

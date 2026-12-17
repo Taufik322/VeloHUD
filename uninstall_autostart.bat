@@ -1,5 +1,5 @@
 @echo off
-title Uninstall MSI Dashboard Auto-Start
+title Uninstall VeloHUD Auto-Start
 cd /d "%~dp0"
 
 net session >nul 2>&1

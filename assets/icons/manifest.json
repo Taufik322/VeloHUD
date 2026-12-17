@@ -1,6 +1,6 @@
 {
-  "name": "MSI Pure Monitor",
-  "short_name": "MSI Dash",
+  "name": "VeloHUD",
+  "short_name": "VeloHUD",
   "start_url": "/dash",
   "display": "standalone",
   "background_color": "#000000",
