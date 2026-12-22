@@ -77,7 +77,8 @@
 
 | Path | Description |
 | :--- | :--- |
-| `VeloHUD.exe` | Native silent launcher at root (compiled automatically by `scripts/setup.bat` or included in GitHub Releases) |
+| `Setup.exe` | Dark-mode Windows 11 GUI first-time installer (Python, deps, Firewall, Auto-Start &amp; QR launch) |
+| `VeloHUD.exe` | Native silent launcher at root (starts server, OSD, Tray &amp; opens VeloHUD Studio) |
 | `Uninstall.exe` | Dark-mode Windows 11 GUI uninstaller at root (or CLI via `scripts/uninstall.bat`) |
 | `scripts/` | Maintenance &amp; build scripts (`setup.bat`, `start_dashboard.bat`, `stop_dashboard.bat`, `install_autostart.bat`, `uninstall_autostart.bat`, `uninstall.bat`, `build_release.ps1`) |
 | `app/` | Modular Python backend (`server.py`, `telemetry.py`, `hardware.py`, `shortcuts.py`, `webcam.py`, `processes.py`, `lock_watcher.py`, `settings_store.py`) |
@@ -91,7 +92,7 @@
 ## Quick Start (Windows)
 
 1. **Download or Clone** — Download the latest **Portable Release ZIP** from [GitHub Releases](https://github.com/Taufik322/VeloHUD/releases) (pre-compiled OSD &amp; Tray included) or clone this repo.
-2. **First-time PC setup** — Run `scripts\setup.bat` to install Python dependencies, open Windows Firewall ports (`8780` &amp; `8781`), and auto-generate local HTTPS certificates.
+2. **First-time PC setup** — Double-click **`Setup.exe`** (or run `scripts\setup.bat`) to install Python dependencies, open Windows Firewall ports (`8780` &amp; `8781`), register optional Auto-Start, and launch QR Phone Pairing.
 3. **Start VeloHUD** — Double-click **`VeloHUD.exe`** (or run `scripts\start_dashboard.bat`) to silently launch the HTTP (`:8780`) &amp; HTTPS (`:8781`) servers, native OSD, System Tray, and open VeloHUD Studio.
 4. **Connect Phone / Tablet** — Click **Connect Phone** in VeloHUD Studio (`http://127.0.0.1:8780/settings.html`) or right-click the System Tray icon → **Connect Phone (QR)**, then scan the QR code on the same Wi-Fi network.
    *(Tip: Tap **Add to Home Screen** in Safari / Chrome for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, scan the **iOS Local CA** tab once and enable trust under **Settings → General → About → Certificate Trust Settings**.)*
