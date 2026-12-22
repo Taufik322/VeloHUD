@@ -44,21 +44,31 @@ Copy-Item (Join-Path $Root "assets\css\*") (Join-Path $StageDir "assets\css\")
 Copy-Item (Join-Path $Root "assets\js\*") (Join-Path $StageDir "assets\js\")
 Copy-Item (Join-Path $Root "assets\icons\*") (Join-Path $StageDir "assets\icons\")
 Copy-Item (Join-Path $Root "osd\__init__.py") (Join-Path $StageDir "osd\")
+Copy-Item (Join-Path $Root "osd\launcher.cs") (Join-Path $StageDir "osd\")
 Copy-Item (Join-Path $Root "osd\osd_host.cs") (Join-Path $StageDir "osd\")
 Copy-Item (Join-Path $Root "osd\tray_host.cs") (Join-Path $StageDir "osd\")
 if (Test-Path (Join-Path $Root "osd\lhm\cpu_fan_ctl.cs")) {
     Copy-Item (Join-Path $Root "osd\lhm\cpu_fan_ctl.cs") (Join-Path $StageDir "osd\lhm\")
 }
 
-Write-Host "[2/3] Compiling native Windows C# helpers (osd_host.exe & tray_host.exe)..."
+Write-Host "[2/3] Compiling native Windows C# helpers (VeloHUD.exe, osd_host.exe & tray_host.exe)..."
 $Csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $Wpf = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF"
 if (-not (Test-Path $Csc)) {
     throw "C# compiler not found at $Csc"
 }
 
+$LauncherOut = Join-Path $StageDir "VeloHUD.exe"
+$IconPath = Join-Path $Root "assets\icons\velohud.ico"
 $OsdOut = Join-Path $StageDir "osd\osd_host.exe"
 $TrayOut = Join-Path $StageDir "osd\tray_host.exe"
+
+& $Csc /nologo /target:winexe /optimize+ `
+    "/out:$LauncherOut" `
+    "/win32icon:$IconPath" `
+    /r:System.Windows.Forms.dll `
+    (Join-Path $Root "osd\launcher.cs")
+if ($LASTEXITCODE -ne 0) { throw "Failed to compile VeloHUD.exe" }
 
 & $Csc /nologo /target:winexe /optimize+ `
     "/out:$OsdOut" `
