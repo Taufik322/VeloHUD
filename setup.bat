@@ -92,6 +92,23 @@ if not exist "%~dp0osd\tray_host.exe" (
     echo   [OK] osd\tray_host.exe ready.
 )
 
+if not exist "%~dp0VeloHUD.exe" (
+    if exist "%~dp0osd\launcher.cs" (
+        echo   [BUILD] Compiling VeloHUD.exe launcher...
+        set "CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+        if exist "!CSC!" (
+            if exist "%~dp0assets\icons\velohud.ico" (
+                "!CSC!" /nologo /target:winexe /optimize+ /out:"%~dp0VeloHUD.exe" /win32icon:"%~dp0assets\icons\velohud.ico" /r:System.Windows.Forms.dll "%~dp0osd\launcher.cs"
+            ) else (
+                "!CSC!" /nologo /target:winexe /optimize+ /out:"%~dp0VeloHUD.exe" /r:System.Windows.Forms.dll "%~dp0osd\launcher.cs"
+            )
+            echo   [OK] Compiled VeloHUD.exe.
+        )
+    )
+) else (
+    echo   [OK] VeloHUD.exe ready.
+)
+
 echo.
 echo [5/5] Starting VeloHUD Server...
 powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'python%' AND CommandLine like '%server.py%'\" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
