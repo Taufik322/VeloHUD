@@ -9,6 +9,7 @@ __pycache__/
 *.pyo
 *.log
 *.zip
+dist/
 
 # Personal local settings & uploaded icons
 settings.json
