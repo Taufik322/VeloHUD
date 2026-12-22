@@ -112,7 +112,7 @@ namespace VeloHudUninstaller
                     "•  Stop all background services (server, OSD, System Tray)\n" +
                     "•  Remove Windows Auto-Start Scheduled Task\n" +
                     "•  Remove Windows Firewall rules (ports 8780 & 8781)\n" +
-                    "•  Clean local HTTPS certs, caches & compiled helpers",
+                    "•  Clean local HTTPS certs & runtime caches",
                 ForeColor = Color.FromArgb(226, 232, 240),
                 BackColor = Color.FromArgb(22, 26, 35),
                 Location = new Point(22, 78),
@@ -250,17 +250,12 @@ namespace VeloHudUninstaller
             RunQuiet("netsh.exe", "advfirewall firewall delete rule name=\"MSI Dashboard HTTP (8780)\"");
             RunQuiet("netsh.exe", "advfirewall firewall delete rule name=\"MSI Dashboard HTTPS (8781)\"");
 
-            SetStatus("[4/5] Cleaning certs, caches & compiled helpers...");
+            SetStatus("[4/5] Cleaning certs & runtime caches...");
             SafeDeleteDir(Path.Combine(_rootDir, "certs"));
             SafeDeleteDir(Path.Combine(_rootDir, "icon_cache"));
             SafeDeleteDir(Path.Combine(_rootDir, "__pycache__"));
             SafeDeleteDir(Path.Combine(_rootDir, "app", "__pycache__"));
             SafeDeleteDir(Path.Combine(_rootDir, "osd", "__pycache__"));
-            SafeDeleteFile(Path.Combine(_rootDir, "osd", "osd_host.exe"));
-            SafeDeleteFile(Path.Combine(_rootDir, "osd", "osd_host_new.exe"));
-            SafeDeleteFile(Path.Combine(_rootDir, "osd", "tray_host.exe"));
-            SafeDeleteFile(Path.Combine(_rootDir, "osd", "tray_host_new.exe"));
-            SafeDeleteFile(Path.Combine(_rootDir, "VeloHUD.exe"));
 
             if (rmData)
             {

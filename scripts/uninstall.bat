@@ -20,7 +20,7 @@ echo This will remove VeloHUD system components on this PC:
 echo   1. Stop all running VeloHUD services (server, OSD, tray)
 echo   2. Remove Windows Auto-Start Scheduled Task
 echo   3. Remove Windows Firewall rules (ports 8780 ^& 8781)
-echo   4. Delete generated certs, caches, and compiled .exe helpers
+echo   4. Delete generated local certs ^& runtime caches
 echo   5. (Optional) Remove personal settings ^& uploaded icons
 echo   6. (Optional) Uninstall Python pip dependencies
 echo.
@@ -58,16 +58,13 @@ netsh advfirewall firewall delete rule name="MSI Dashboard HTTPS (8781)" >nul 2>
 echo   [OK] Firewall rules removed.
 
 echo.
-echo [4/6] Cleaning generated runtime files, certs, caches ^& compiled binaries...
+echo [4/6] Cleaning generated runtime files, certs ^& caches...
 if exist "%ROOT%\certs" rmdir /s /q "%ROOT%\certs" >nul 2>&1
 if exist "%ROOT%\icon_cache" rmdir /s /q "%ROOT%\icon_cache" >nul 2>&1
 if exist "%ROOT%\__pycache__" rmdir /s /q "%ROOT%\__pycache__" >nul 2>&1
 if exist "%ROOT%\app\__pycache__" rmdir /s /q "%ROOT%\app\__pycache__" >nul 2>&1
 if exist "%ROOT%\osd\__pycache__" rmdir /s /q "%ROOT%\osd\__pycache__" >nul 2>&1
-if exist "%ROOT%\osd\osd_host.exe" del /f /q "%ROOT%\osd\osd_host.exe" >nul 2>&1
-if exist "%ROOT%\osd\tray_host.exe" del /f /q "%ROOT%\osd\tray_host.exe" >nul 2>&1
-if exist "%ROOT%\VeloHUD.exe" del /f /q "%ROOT%\VeloHUD.exe" >nul 2>&1
-echo   [OK] Runtime files and compiled helpers cleaned.
+echo   [OK] Runtime files and caches cleaned.
 
 echo.
 set /p "RM_DATA=[5/6] Also delete personal config (config\settings.json) and uploaded icons? [Y/N]: "

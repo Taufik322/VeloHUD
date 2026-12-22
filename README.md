@@ -105,7 +105,7 @@ To cleanly remove VeloHUD from your PC, double-click **`Uninstall.exe`** (dark-m
 
 - Stops all running VeloHUD background services (`app/server.py`, `osd_host.exe`, `tray_host.exe`, and `typeperf.exe`).
 - Deletes Windows Auto-Start Scheduled Tasks (`VeloHUDAutoStart`) and Windows Firewall rules (ports `8780` &amp; `8781`).
-- Cleans up auto-generated local HTTPS certificates (`certs/`), icon caches (`icon_cache/`), `__pycache__/`, and compiled `.exe` helpers.
+- Cleans up auto-generated local HTTPS certificates (`certs/`), icon caches (`icon_cache/`), and `__pycache__/`.
 - Prompts interactively whether to also remove personal settings (`config/settings.json` &amp; `assets/uploads/`) and Python `pip` packages (`psutil`, `pillow`, `numpy`, `pyvirtualcam`).
 - After completion, you can safely delete the project folder (and optionally remove the local CA profile on iOS under **Settings → General → VPN &amp; Device Management**).
 
