@@ -110,6 +110,23 @@ if not exist "%ROOT%\VeloHUD.exe" (
     echo   [OK] VeloHUD.exe ready.
 )
 
+if not exist "%ROOT%\Uninstall.exe" (
+    if exist "%ROOT%\osd\uninstaller.cs" (
+        echo   [BUILD] Compiling Uninstall.exe...
+        set "CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+        if exist "!CSC!" (
+            if exist "%ROOT%\assets\icons\velohud.ico" (
+                "!CSC!" /nologo /target:winexe /optimize+ /out:"%ROOT%\Uninstall.exe" /win32icon:"%ROOT%\assets\icons\velohud.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll "%ROOT%\osd\uninstaller.cs"
+            ) else (
+                "!CSC!" /nologo /target:winexe /optimize+ /out:"%ROOT%\Uninstall.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll "%ROOT%\osd\uninstaller.cs"
+            )
+            echo   [OK] Compiled Uninstall.exe.
+        )
+    )
+) else (
+    echo   [OK] Uninstall.exe ready.
+)
+
 echo.
 echo [5/5] Starting VeloHUD Server...
 powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'python%' AND CommandLine like '%server.py%'\" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1

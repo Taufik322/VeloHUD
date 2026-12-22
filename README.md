@@ -78,6 +78,7 @@
 | Path | Description |
 | :--- | :--- |
 | `VeloHUD.exe` | Native silent launcher at root (compiled automatically by `scripts/setup.bat` or included in GitHub Releases) |
+| `Uninstall.exe` | Dark-mode Windows 11 GUI uninstaller at root (or CLI via `scripts/uninstall.bat`) |
 | `scripts/` | Maintenance &amp; build scripts (`setup.bat`, `start_dashboard.bat`, `stop_dashboard.bat`, `install_autostart.bat`, `uninstall_autostart.bat`, `uninstall.bat`, `build_release.ps1`) |
 | `app/` | Modular Python backend (`server.py`, `telemetry.py`, `hardware.py`, `shortcuts.py`, `webcam.py`, `processes.py`, `lock_watcher.py`, `settings_store.py`) |
 | `pages/` | HTML views: `index.html` (HUD, Control Center, Shortcuts, Process Manager &amp; Lockscreen PWA), `settings.html` (VeloHUD Studio), `cam.html`, `cam-view.html` |
@@ -100,7 +101,7 @@
 
 ## Uninstall
 
-To cleanly remove VeloHUD from your PC, run **`scripts\uninstall.bat`** (as Administrator):
+To cleanly remove VeloHUD from your PC, double-click **`Uninstall.exe`** (dark-mode GUI) or run **`scripts\uninstall.bat`** (as Administrator):
 
 - Stops all running VeloHUD background services (`app/server.py`, `osd_host.exe`, `tray_host.exe`, and `typeperf.exe`).
 - Deletes Windows Auto-Start Scheduled Tasks (`VeloHUDAutoStart`) and Windows Firewall rules (ports `8780` &amp; `8781`).

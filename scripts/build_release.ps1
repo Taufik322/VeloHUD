@@ -48,13 +48,14 @@ Copy-Item (Join-Path $Root "assets\js\*") (Join-Path $StageDir "assets\js\")
 Copy-Item (Join-Path $Root "assets\icons\*") (Join-Path $StageDir "assets\icons\")
 Copy-Item (Join-Path $Root "osd\__init__.py") (Join-Path $StageDir "osd\")
 Copy-Item (Join-Path $Root "osd\launcher.cs") (Join-Path $StageDir "osd\")
+Copy-Item (Join-Path $Root "osd\uninstaller.cs") (Join-Path $StageDir "osd\")
 Copy-Item (Join-Path $Root "osd\osd_host.cs") (Join-Path $StageDir "osd\")
 Copy-Item (Join-Path $Root "osd\tray_host.cs") (Join-Path $StageDir "osd\")
 if (Test-Path (Join-Path $Root "osd\lhm\cpu_fan_ctl.cs")) {
     Copy-Item (Join-Path $Root "osd\lhm\cpu_fan_ctl.cs") (Join-Path $StageDir "osd\lhm\")
 }
 
-Write-Host "[2/3] Compiling native Windows C# helpers (VeloHUD.exe, osd_host.exe & tray_host.exe)..."
+Write-Host "[2/3] Compiling native Windows C# helpers (VeloHUD.exe, Uninstall.exe, osd_host.exe & tray_host.exe)..."
 $Csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $Wpf = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF"
 if (-not (Test-Path $Csc)) {
@@ -62,6 +63,7 @@ if (-not (Test-Path $Csc)) {
 }
 
 $LauncherOut = Join-Path $StageDir "VeloHUD.exe"
+$UninstallOut = Join-Path $StageDir "Uninstall.exe"
 $IconPath = Join-Path $Root "assets\icons\velohud.ico"
 $OsdOut = Join-Path $StageDir "osd\osd_host.exe"
 $TrayOut = Join-Path $StageDir "osd\tray_host.exe"
@@ -72,6 +74,14 @@ $TrayOut = Join-Path $StageDir "osd\tray_host.exe"
     /r:System.Windows.Forms.dll `
     (Join-Path $Root "osd\launcher.cs")
 if ($LASTEXITCODE -ne 0) { throw "Failed to compile VeloHUD.exe" }
+
+& $Csc /nologo /target:winexe /optimize+ `
+    "/out:$UninstallOut" `
+    "/win32icon:$IconPath" `
+    /r:System.Windows.Forms.dll `
+    /r:System.Drawing.dll `
+    (Join-Path $Root "osd\uninstaller.cs")
+if ($LASTEXITCODE -ne 0) { throw "Failed to compile Uninstall.exe" }
 
 & $Csc /nologo /target:winexe /optimize+ `
     "/out:$OsdOut" `
