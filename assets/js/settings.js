@@ -2066,7 +2066,7 @@ async function pollWebcamState() {
       const uEl = document.getElementById("wcPhoneUrl");
       const qEl = document.getElementById("wcQrImg");
       if (uEl) uEl.textContent = url;
-      if (qEl) qEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
+      if (qEl) qEl.src = window.VeloQR ? window.VeloQR.toDataUrl(url) : "";
     }
 
     const screenActive = document.getElementById("screenWebcam")?.classList.contains("active");
@@ -2222,4 +2222,110 @@ function selectOsdStyle(key) {
 function previewOsd(type, value, styleOverride) {
   const st = styleOverride || styles.osd_style || "capsule";
   fetch(`/api/osd/test?type=${encodeURIComponent(type)}&value=${encodeURIComponent(value)}&style=${encodeURIComponent(st)}&t=${Date.now()}`).catch(() => { });
+}
+
+/* === OFFLINE QR CODE PHONE PAIRING MODAL === */
+let pairInfo = null;
+let pairTab = "http";
+
+async function openPairModal() {
+  const modal = document.getElementById("pairModal");
+  if (!modal) return;
+  modal.classList.add("open");
+  try {
+    const r = await fetch("/api/pairing?t=" + Date.now(), { cache: "no-store" });
+    if (r.ok) pairInfo = await r.json();
+  } catch (e) { }
+  if (!pairInfo) {
+    const host = location.hostname || "127.0.0.1";
+    pairInfo = {
+      ip: host,
+      hostname: host,
+      https_active: false,
+      ca_available: false,
+      urls: {
+        http_hud: `http://${host}:8780/dash`,
+        https_hud: `https://${host}:8781/dash`,
+        ca_cert: `http://${host}:8780/ca.crt`,
+      },
+    };
+  }
+  const sub = document.getElementById("pairSub");
+  if (sub) sub.textContent = `Host: ${pairInfo.hostname || "PC"} (${pairInfo.ip}) — keep phone on the same Wi-Fi`;
+  setPairTab(pairInfo.https_active ? "https" : "http");
+}
+
+function closePairModal() {
+  const modal = document.getElementById("pairModal");
+  if (modal) modal.classList.remove("open");
+  if (location.hash === "#connect") history.replaceState(null, "", location.pathname);
+}
+
+function setPairTab(tab) {
+  pairTab = tab;
+  document.querySelectorAll(".pair-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab));
+  const urls = (pairInfo && pairInfo.urls) || {};
+  const qrBox = document.getElementById("pairQrBox");
+  const urlEl = document.getElementById("pairUrlText");
+  const badge = document.getElementById("pairStatusBadge");
+  const steps = document.getElementById("pairSteps");
+  if (!qrBox || !urlEl || !badge || !steps) return;
+
+  let url = urls.http_hud || `http://${location.hostname}:8780/dash`;
+  let badgeTxt = "HTTP :8780 Ready";
+  let warn = false;
+  let stepHtml = "";
+
+  if (tab === "http") {
+    url = urls.http_hud || url;
+    badgeTxt = "Instant — Android & iOS";
+    stepHtml = `
+      <li>Point your phone camera at the QR code and open the link.</li>
+      <li><b>Android Chrome:</b> Menu &rarr; <b>Add to Home screen / Install app</b> for full-screen OLED mode.</li>
+      <li><b>iPhone Safari:</b> Share &rarr; <b>Add to Home Screen</b>.</li>
+    `;
+  } else if (tab === "https") {
+    url = urls.https_hud || `https://${location.hostname}:8781/dash`;
+    badgeTxt = pairInfo && pairInfo.https_active ? "HTTPS :8781 Active" : "HTTPS Inactive (Need OpenSSL)";
+    warn = !(pairInfo && pairInfo.https_active);
+    stepHtml = `
+      <li>Required for <b>Wireless Phone Webcam</b> and trusted iOS PWA mode.</li>
+      <li>On iPhone, install the <b>iOS Local CA</b> tab once first so Safari trusts the local certificate.</li>
+      <li>Open the link, then tap <b>Share &rarr; Add to Home Screen</b>.</li>
+    `;
+  } else {
+    url = urls.ca_cert || `http://${location.hostname}:8780/ca.crt`;
+    badgeTxt = pairInfo && pairInfo.ca_available ? "Local CA Ready" : "CA Not Generated Yet";
+    warn = !(pairInfo && pairInfo.ca_available);
+    stepHtml = `
+      <li>Scan with iPhone Safari and tap <b>Allow</b> to download the <b>VeloHUD Local CA</b> profile.</li>
+      <li>Open iOS <b>Settings &rarr; Profile Downloaded &rarr; Install</b>.</li>
+      <li>Enable trust at <b>Settings &rarr; General &rarr; About &rarr; Certificate Trust Settings</b>.</li>
+    `;
+  }
+
+  urlEl.textContent = url;
+  badge.textContent = badgeTxt;
+  badge.classList.toggle("warn", warn);
+  steps.innerHTML = stepHtml;
+  qrBox.innerHTML = window.VeloQR ? window.VeloQR.toSvg(url) : "";
+}
+
+function copyPairUrl() {
+  const txt = document.getElementById("pairUrlText")?.textContent || "";
+  if (!txt) return;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById("pairCopyBtn");
+    if (btn) {
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 1200);
+    }
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePairModal();
+});
+if (location.hash === "#connect") {
+  setTimeout(openPairModal, 180);
 }

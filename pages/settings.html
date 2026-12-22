@@ -59,6 +59,10 @@
 
       <div class="v3-actions">
         <button class="btn-glass" id="undoBtn" onclick="undoLayout()" title="Undo layout change" style="display:none;">Undo</button>
+        <button class="btn-glass" id="connectPhoneBtn" onclick="openPairModal()" title="Pair Android, iPhone, or Tablet via QR Code">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6v-3"/></svg>
+          <span>Connect Phone</span>
+        </button>
         <span class="status-pill" id="saveStatus">Synced</span>
         <a class="btn-primary" href="/dash" target="_blank">
           <span>Open HUD</span>
@@ -514,13 +518,13 @@
             </div>
 
             <div class="stage-caption">
-              <span id="wcCaption">OBS Virtual Camera siap dipilih di Zoom, Google Meet, Discord, WhatsApp &amp; Windows Camera</span>
+              <span id="wcCaption">OBS Virtual Camera ready to select in Zoom, Google Meet, Discord, WhatsApp &amp; Windows Camera</span>
             </div>
           </section>
 
           <aside class="inspector">
             <div class="pane-banner">
-              <span>iPhone Webcam</span>
+              <span>Wireless Webcam</span>
               <span class="banner-hint" id="wcDevHint">Standby</span>
             </div>
             <div class="insp-scroll">
@@ -534,11 +538,11 @@
               </div>
 
               <div class="sec-card">
-                <div class="sec-title">Connect iPhone (HTTPS :8781)</div>
+                <div class="sec-title">Connect Phone (HTTPS :8781)</div>
                 <div class="wc-qr-wrap"><img id="wcQrImg" width="180" height="180" alt="QR Code" /></div>
                 <div class="wc-url-box" id="wcPhoneUrl">https://&lt;PC-LAN-IP&gt;:8781/dash#cam</div>
                 <button class="btn-glass" style="width:100%;justify-content:center;" id="wcCopyBtn" onclick="copyWebcamUrl()">Copy Dashboard HTTPS URL</button>
-                <p class="wc-hint">Supaya fullscreen tanpa bar Safari: buka link HTTPS di atas di Safari &rarr; <b>Share &rarr; Add to Home Screen</b>.</p>
+                <p class="wc-hint">For full-screen OLED PWA mode: open the link above on your phone and tap <b>Share &rarr; Add to Home Screen</b> (iOS) or <b>Install App</b> (Android).</p>
               </div>
             </div>
           </aside>
@@ -547,6 +551,41 @@
     </div>
   </div>
 
+  <!-- CONNECT PHONE QR PAIRING MODAL -->
+  <div class="pair-backdrop" id="pairModal" onclick="if(event.target===this)closePairModal()">
+    <div class="pair-modal" role="dialog" aria-modal="true" aria-labelledby="pairModalTitle">
+      <div class="pair-hdr">
+        <div>
+          <h2 id="pairModalTitle">Connect Phone or Tablet</h2>
+          <p class="pair-sub" id="pairSub">Scan with your phone camera on the same Wi-Fi network</p>
+        </div>
+        <button type="button" class="pair-close" onclick="closePairModal()" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="pair-tabs" role="tablist">
+        <button type="button" class="pair-tab active" data-ptab="http" onclick="setPairTab('http')">HTTP HUD <small>Instant</small></button>
+        <button type="button" class="pair-tab" data-ptab="https" onclick="setPairTab('https')">HTTPS HUD <small>PWA / Cam</small></button>
+        <button type="button" class="pair-tab" data-ptab="ca" onclick="setPairTab('ca')">iOS Local CA <small>Trust Cert</small></button>
+      </div>
+
+      <div class="pair-body">
+        <div class="pair-qr-box">
+          <div class="pair-qr-frame" id="pairQrBox"></div>
+          <span class="pair-badge" id="pairStatusBadge">LAN Ready</span>
+        </div>
+
+        <div class="pair-info">
+          <div class="pair-url-row">
+            <code class="pair-url" id="pairUrlText">http://127.0.0.1:8780/dash</code>
+            <button type="button" class="btn-primary-sm" id="pairCopyBtn" onclick="copyPairUrl()">Copy</button>
+          </div>
+          <ol class="pair-steps" id="pairSteps"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/qr.js?v=1.0"></script>
   <script src="assets/js/settings.js?v=1.0"></script>
 </body>
 

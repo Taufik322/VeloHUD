@@ -78,6 +78,7 @@ namespace VeloHudTray
 
             menu.Items.Add(MakeItem("Open VeloHUD Studio", "studio", (s, e) => OpenUrl("http://127.0.0.1:8780/settings.html")));
             menu.Items.Add(MakeItem("Open Web HUD", "hud", (s, e) => OpenUrl("http://127.0.0.1:8780/dash")));
+            menu.Items.Add(MakeItem("Connect Phone (QR)", "qr", (s, e) => OpenUrl("http://127.0.0.1:8780/settings.html#connect")));
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(MakeItem("Restart Server", "restart", (s, e) => RestartServer()));
             menu.Items.Add(MakeItem("Stop All && Exit", "exit", (s, e) => StopAllAndExit()));
@@ -352,6 +353,15 @@ namespace VeloHudTray
                     g.DrawRectangle(pen, x + 1, y + 2, 12, 8);
                     g.DrawLine(pen, x + 5, y + 12, x + 9, y + 12);
                     g.DrawLine(pen, x + 7, y + 10, x + 7, y + 12);
+                }
+                else if (tag == "qr")
+                {
+                    g.DrawRectangle(pen, x + 1, y + 1, 4.5f, 4.5f);
+                    g.DrawRectangle(pen, x + 8.5f, y + 1, 4.5f, 4.5f);
+                    g.DrawRectangle(pen, x + 1, y + 8.5f, 4.5f, 4.5f);
+                    g.DrawLine(pen, x + 9, y + 9, x + 13, y + 9);
+                    g.DrawLine(pen, x + 13, y + 9, x + 13, y + 13);
+                    g.DrawLine(pen, x + 9, y + 12.5f, x + 11, y + 12.5f);
                 }
                 else if (tag == "restart")
                 {

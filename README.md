@@ -66,9 +66,10 @@
   - Low-latency binary WebSocket JPEG stream over local HTTPS (`:8781`), live MJPEG feed (`/api/cam/mjpeg`), and direct **OBS Virtual Camera** bridge (`pyvirtualcam`) for Zoom, Meet, and Discord.
 - **144Hz Native GPU WPF OSD &amp; Dark Rounded Windows 11 Tray**
   - Zero-delay UDP (`127.0.0.1:8789`) hardware overlay (`osd/osd_host.cs`) with 4 styles (Capsule, ROG, Minimal, Dynamic Island Notch).
-  - Custom dark-mode rounded Windows 11 System Tray menu (`osd/tray_host.cs`) for quick Studio/HUD launch, server restart, and clean exit.
-- **VeloHUD Studio (`settings.html`)**
+  - Custom dark-mode rounded Windows 11 System Tray menu (`osd/tray_host.cs`) for quick Studio/HUD launch, **Connect Phone (QR)** pairing, server restart, and clean exit.
+- **VeloHUD Studio (`settings.html`) &amp; Offline QR Pairing**
   - 5-tab desktop command center: **Overview**, **Layout Editor** (12×6 / 6×12 grid + inner-card 6×6 builder + saved presets), **Themes &amp; Lockscreen Studio**, **Shortcuts Deck Editor**, and **Webcam Bridge**, with JSON settings export/import.
+  - Built-in **100% offline QR Code Pairing modal** (zero external QR APIs) with instant tabs for HTTP HUD, HTTPS HUD, and iOS Local CA (`/ca.crt`).
 
 ---
 
@@ -77,27 +78,22 @@
 | Path | Description |
 | :--- | :--- |
 | `*.bat` | Root launcher scripts (`setup`, `start_dashboard`, `stop_dashboard`, `install_autostart`, `uninstall_autostart`, `uninstall`) |
-| `app/server.py` | Local HTTP (`:8780`) &amp; HTTPS (`:8781`) telemetry, SSE lock stream, audio mixer, shortcuts &amp; webcam server |
+| `app/` | Modular Python backend (`server.py`, `telemetry.py`, `hardware.py`, `shortcuts.py`, `webcam.py`, `processes.py`, `lock_watcher.py`, `settings_store.py`) |
 | `pages/` | HTML views: `index.html` (HUD, Control Center, Shortcuts, Process Manager &amp; Lockscreen PWA), `settings.html` (VeloHUD Studio), `cam.html`, `cam-view.html` |
-| `assets/` | Frontend CSS, JS (`dashboard.js`, `lock_cat.js`, `settings.js`), PWA icons, README previews &amp; user uploads |
+| `assets/` | Frontend CSS, JS (`dashboard.js`, `lock_cat.js`, `settings.js`, `qr.js`), PWA icons, README previews &amp; user uploads |
 | `config/settings.example.json` | Sample layout &amp; theme configuration (`config/settings.json` is gitignored per machine) |
 | `osd/` | Native Windows helpers: 144Hz WPF GPU OSD (`osd_host.cs`), dark Windows 11 System Tray (`tray_host.cs`), and fan control |
+| `scripts/build_release.ps1` | Builds a clean Portable Release ZIP (`dist/VeloHUD-<version>-win64.zip`) with pre-compiled native helpers |
 
 ---
 
 ## Quick Start (Windows)
 
-1. **First-time PC setup** — Run `setup.bat` to install Python dependencies, compile native OSD &amp; Tray helpers, open Windows Firewall ports (`8780` &amp; `8781`), and auto-generate local HTTPS certificates.
-2. **Start VeloHUD** — Run `start_dashboard.bat` to launch the HTTP (`:8780`) &amp; HTTPS (`:8781`) servers, native OSD, and System Tray host.
-3. **Open VeloHUD Studio (PC):**
-   ```text
-   http://127.0.0.1:8780/settings.html
-   ```
-4. **Open VeloHUD (Phone / Tablet):**
-   ```text
-   https://<PC-LAN-IP>:8781/dash
-   ```
-   *(Tip: Tap Share → **Add to Home Screen** in Safari / Chrome for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, install the auto-generated local CA once from `http://<PC-LAN-IP>:8780/ca.crt` and enable it under **Settings → General → About → Certificate Trust Settings**.)*
+1. **Download or Clone** — Download the latest **Portable Release ZIP** from [GitHub Releases](https://github.com/Taufik322/VeloHUD/releases) (pre-compiled OSD &amp; Tray included) or clone this repo.
+2. **First-time PC setup** — Run `setup.bat` to install Python dependencies, open Windows Firewall ports (`8780` &amp; `8781`), and auto-generate local HTTPS certificates.
+3. **Start VeloHUD** — Run `start_dashboard.bat` to launch the HTTP (`:8780`) &amp; HTTPS (`:8781`) servers, native OSD, and System Tray host.
+4. **Connect Phone / Tablet** — Click **Connect Phone** in VeloHUD Studio (`http://127.0.0.1:8780/settings.html`) or right-click the System Tray icon → **Connect Phone (QR)**, then scan the QR code on the same Wi-Fi network.
+   *(Tip: Tap **Add to Home Screen** in Safari / Chrome for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, scan the **iOS Local CA** tab once and enable trust under **Settings → General → About → Certificate Trust Settings**.)*
 5. **Auto-start on Windows logon (optional):** Run `install_autostart.bat` to launch VeloHUD silently with Administrator privileges on sign-in (no UAC prompt).
 
 ---
