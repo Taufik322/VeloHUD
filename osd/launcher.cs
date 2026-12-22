@@ -44,9 +44,9 @@ namespace VeloHudLauncher
             string pyw = FindPythonw();
             if (string.IsNullOrEmpty(pyw))
             {
-                string setupBat = Path.Combine(rootDir, "setup.bat");
+                string setupBat = Path.Combine(rootDir, "scripts", "setup.bat");
                 DialogResult res = MessageBox.Show(
-                    "Python 3 was not found on this PC.\n\nRun setup.bat now to install Python and all VeloHUD dependencies automatically?",
+                    "Python 3 was not found on this PC.\n\nRun scripts\\setup.bat now to install Python and all VeloHUD dependencies automatically?",
                     "VeloHUD — First-Time Setup",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Information);

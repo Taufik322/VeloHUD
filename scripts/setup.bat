@@ -1,7 +1,8 @@
 @echo off
 title VeloHUD - First-Time PC Setup
 setlocal enabledelayedexpansion
-cd /d "%~dp0"
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+cd /d "%ROOT%"
 
 :: Auto-elevate to Administrator (required to open Windows Firewall ports 8780 & 8781)
 net session >nul 2>&1
@@ -65,13 +66,13 @@ if "%HAS_OPENSSL%"=="1" (
     echo          Install Git for Windows or OpenSSL to enable automatic local HTTPS certificates.
 )
 
-if not exist "%~dp0osd\osd_host.exe" (
-    if exist "%~dp0osd\osd_host.cs" (
+if not exist "%ROOT%\osd\osd_host.exe" (
+    if exist "%ROOT%\osd\osd_host.cs" (
         echo   [BUILD] Compiling osd\osd_host.exe...
         set "CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
         set "WPF=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF"
         if exist "!CSC!" (
-            "!CSC!" /nologo /target:winexe /optimize+ /out:"%~dp0osd\osd_host.exe" /r:"!WPF!\PresentationFramework.dll" /r:"!WPF!\PresentationCore.dll" /r:"!WPF!\WindowsBase.dll" /r:"System.Xaml.dll" "%~dp0osd\osd_host.cs"
+            "!CSC!" /nologo /target:winexe /optimize+ /out:"%ROOT%\osd\osd_host.exe" /r:"!WPF!\PresentationFramework.dll" /r:"!WPF!\PresentationCore.dll" /r:"!WPF!\WindowsBase.dll" /r:"System.Xaml.dll" "%ROOT%\osd\osd_host.cs"
             echo   [OK] Compiled osd\osd_host.exe.
         )
     )
@@ -79,12 +80,12 @@ if not exist "%~dp0osd\osd_host.exe" (
     echo   [OK] osd\osd_host.exe ready.
 )
 
-if not exist "%~dp0osd\tray_host.exe" (
-    if exist "%~dp0osd\tray_host.cs" (
+if not exist "%ROOT%\osd\tray_host.exe" (
+    if exist "%ROOT%\osd\tray_host.cs" (
         echo   [BUILD] Compiling osd\tray_host.exe...
         set "CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
         if exist "!CSC!" (
-            "!CSC!" /nologo /target:winexe /optimize+ /out:"%~dp0osd\tray_host.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll "%~dp0osd\tray_host.cs"
+            "!CSC!" /nologo /target:winexe /optimize+ /out:"%ROOT%\osd\tray_host.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll "%ROOT%\osd\tray_host.cs"
             echo   [OK] Compiled osd\tray_host.exe.
         )
     )
@@ -92,15 +93,15 @@ if not exist "%~dp0osd\tray_host.exe" (
     echo   [OK] osd\tray_host.exe ready.
 )
 
-if not exist "%~dp0VeloHUD.exe" (
-    if exist "%~dp0osd\launcher.cs" (
+if not exist "%ROOT%\VeloHUD.exe" (
+    if exist "%ROOT%\osd\launcher.cs" (
         echo   [BUILD] Compiling VeloHUD.exe launcher...
         set "CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
         if exist "!CSC!" (
-            if exist "%~dp0assets\icons\velohud.ico" (
-                "!CSC!" /nologo /target:winexe /optimize+ /out:"%~dp0VeloHUD.exe" /win32icon:"%~dp0assets\icons\velohud.ico" /r:System.Windows.Forms.dll "%~dp0osd\launcher.cs"
+            if exist "%ROOT%\assets\icons\velohud.ico" (
+                "!CSC!" /nologo /target:winexe /optimize+ /out:"%ROOT%\VeloHUD.exe" /win32icon:"%ROOT%\assets\icons\velohud.ico" /r:System.Windows.Forms.dll "%ROOT%\osd\launcher.cs"
             ) else (
-                "!CSC!" /nologo /target:winexe /optimize+ /out:"%~dp0VeloHUD.exe" /r:System.Windows.Forms.dll "%~dp0osd\launcher.cs"
+                "!CSC!" /nologo /target:winexe /optimize+ /out:"%ROOT%\VeloHUD.exe" /r:System.Windows.Forms.dll "%ROOT%\osd\launcher.cs"
             )
             echo   [OK] Compiled VeloHUD.exe.
         )
@@ -113,7 +114,7 @@ echo.
 echo [5/5] Starting VeloHUD Server...
 powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'python%' AND CommandLine like '%server.py%'\" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
 timeout /t 1 /nobreak >nul
-start "" /b pythonw "%~dp0app\server.py"
+start "" /b pythonw "%ROOT%\app\server.py"
 timeout /t 2 /nobreak >nul
 
 echo.
@@ -125,6 +126,6 @@ echo.
 echo Optional tips:
 echo  - Install MSI Afterburner for detailed CPU/GPU thermal telemetry.
 echo  - Install OBS Studio if you want to route the iPhone camera to OBS Virtual Camera.
-echo  - Next time, just run start_dashboard.bat (or install_autostart.bat for logon auto-start).
+echo  - Next time, just double-click VeloHUD.exe (or run scripts\install_autostart.bat for logon auto-start).
 echo.
 pause

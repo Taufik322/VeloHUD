@@ -1,6 +1,7 @@
 @echo off
 title Stop VeloHUD Services
-cd /d "%~dp0"
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+cd /d "%ROOT%"
 
 :: Auto-elevate to Administrator to stop elevated background processes
 net session >nul 2>&1

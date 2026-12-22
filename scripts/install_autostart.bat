@@ -1,6 +1,7 @@
 @echo off
 title Install VeloHUD Auto-Start (No UAC)
-cd /d "%~dp0"
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+cd /d "%ROOT%"
 
 :: Auto-elevate once to register the Windows Scheduled Task
 net session >nul 2>&1
@@ -26,7 +27,7 @@ if "%PYW%"=="" (
 
 echo [1/2] Registering Scheduled Task "VeloHUDAutoStart" (Run Highest)...
 powershell -NoProfile -Command ^
-  "$action = New-ScheduledTaskAction -Execute '%PYW%' -Argument '\"%~dp0app\server.py\"' -WorkingDirectory '%~dp0'; " ^
+  "$action = New-ScheduledTaskAction -Execute '%PYW%' -Argument '\"%ROOT%\app\server.py\"' -WorkingDirectory '%ROOT%'; " ^
   "$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; " ^
   "$principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest; " ^
   "$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1); " ^
@@ -44,7 +45,7 @@ echo   DONE! On every Windows sign-in:
 echo   - VeloHUD starts automatically with Administrator privileges
 echo     without a UAC prompt (GPU fan control + DDC/CI ready).
 echo   - The VeloHUD icon appears in the Windows System Tray.
-echo   - To remove auto-start later, run uninstall_autostart.bat.
+echo   - To remove auto-start later, run scripts\uninstall_autostart.bat.
 echo ============================================================
 echo.
 pause
