@@ -1,7 +1,8 @@
 @echo off
 title VeloHUD - Full Uninstaller
 setlocal enabledelayedexpansion
-cd /d "%~dp0"
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+cd /d "%ROOT%"
 
 :: Auto-elevate to Administrator (required to remove Scheduled Tasks, Firewall rules & elevated services)
 net session >nul 2>&1
@@ -58,21 +59,22 @@ echo   [OK] Firewall rules removed.
 
 echo.
 echo [4/6] Cleaning generated runtime files, certs, caches ^& compiled binaries...
-if exist "%~dp0certs" rmdir /s /q "%~dp0certs" >nul 2>&1
-if exist "%~dp0icon_cache" rmdir /s /q "%~dp0icon_cache" >nul 2>&1
-if exist "%~dp0__pycache__" rmdir /s /q "%~dp0__pycache__" >nul 2>&1
-if exist "%~dp0app\__pycache__" rmdir /s /q "%~dp0app\__pycache__" >nul 2>&1
-if exist "%~dp0osd\__pycache__" rmdir /s /q "%~dp0osd\__pycache__" >nul 2>&1
-if exist "%~dp0osd\osd_host.exe" del /f /q "%~dp0osd\osd_host.exe" >nul 2>&1
-if exist "%~dp0osd\tray_host.exe" del /f /q "%~dp0osd\tray_host.exe" >nul 2>&1
+if exist "%ROOT%\certs" rmdir /s /q "%ROOT%\certs" >nul 2>&1
+if exist "%ROOT%\icon_cache" rmdir /s /q "%ROOT%\icon_cache" >nul 2>&1
+if exist "%ROOT%\__pycache__" rmdir /s /q "%ROOT%\__pycache__" >nul 2>&1
+if exist "%ROOT%\app\__pycache__" rmdir /s /q "%ROOT%\app\__pycache__" >nul 2>&1
+if exist "%ROOT%\osd\__pycache__" rmdir /s /q "%ROOT%\osd\__pycache__" >nul 2>&1
+if exist "%ROOT%\osd\osd_host.exe" del /f /q "%ROOT%\osd\osd_host.exe" >nul 2>&1
+if exist "%ROOT%\osd\tray_host.exe" del /f /q "%ROOT%\osd\tray_host.exe" >nul 2>&1
+if exist "%ROOT%\VeloHUD.exe" del /f /q "%ROOT%\VeloHUD.exe" >nul 2>&1
 echo   [OK] Runtime files and compiled helpers cleaned.
 
 echo.
 set /p "RM_DATA=[5/6] Also delete personal config (config\settings.json) and uploaded icons? [Y/N]: "
 if /i "%RM_DATA%"=="Y" (
-    if exist "%~dp0config\settings.json" del /f /q "%~dp0config\settings.json" >nul 2>&1
-    if exist "%~dp0settings.json" del /f /q "%~dp0settings.json" >nul 2>&1
-    if exist "%~dp0assets\uploads" rmdir /s /q "%~dp0assets\uploads" >nul 2>&1
+    if exist "%ROOT%\config\settings.json" del /f /q "%ROOT%\config\settings.json" >nul 2>&1
+    if exist "%ROOT%\settings.json" del /f /q "%ROOT%\settings.json" >nul 2>&1
+    if exist "%ROOT%\assets\uploads" rmdir /s /q "%ROOT%\assets\uploads" >nul 2>&1
     echo   [OK] Personal settings and uploads deleted.
 ) else (
     echo   [SKIP] Kept personal settings and uploads.
@@ -100,7 +102,7 @@ echo   - All VeloHUD background services, Scheduled Tasks,
 echo     Firewall rules, local certs, and caches have been removed.
 echo   - You can now safely delete this folder if you no longer
 echo     need the source files:
-echo       %~dp0
+echo       %ROOT%
 echo   - Optional (Phone): If you installed the local CA profile
 echo     on iOS, remove it under Settings ^> General ^> VPN ^& Device Management.
 echo ============================================================

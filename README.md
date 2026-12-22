@@ -77,30 +77,30 @@
 
 | Path | Description |
 | :--- | :--- |
-| `*.bat` | Root launcher scripts (`setup`, `start_dashboard`, `stop_dashboard`, `install_autostart`, `uninstall_autostart`, `uninstall`) |
+| `VeloHUD.exe` | Native silent launcher at root (compiled automatically by `scripts/setup.bat` or included in GitHub Releases) |
+| `scripts/` | Maintenance &amp; build scripts (`setup.bat`, `start_dashboard.bat`, `stop_dashboard.bat`, `install_autostart.bat`, `uninstall_autostart.bat`, `uninstall.bat`, `build_release.ps1`) |
 | `app/` | Modular Python backend (`server.py`, `telemetry.py`, `hardware.py`, `shortcuts.py`, `webcam.py`, `processes.py`, `lock_watcher.py`, `settings_store.py`) |
 | `pages/` | HTML views: `index.html` (HUD, Control Center, Shortcuts, Process Manager &amp; Lockscreen PWA), `settings.html` (VeloHUD Studio), `cam.html`, `cam-view.html` |
 | `assets/` | Frontend CSS, JS (`dashboard.js`, `lock_cat.js`, `settings.js`, `qr.js`), PWA icons, README previews &amp; user uploads |
 | `config/settings.example.json` | Sample layout &amp; theme configuration (`config/settings.json` is gitignored per machine) |
-| `osd/` | Native Windows helpers: 144Hz WPF GPU OSD (`osd_host.cs`), dark Windows 11 System Tray (`tray_host.cs`), and fan control |
-| `scripts/build_release.ps1` | Builds a clean Portable Release ZIP (`dist/VeloHUD-<version>-win64.zip`) with pre-compiled native helpers |
+| `osd/` | Native Windows helpers: launcher (`launcher.cs`), 144Hz WPF GPU OSD (`osd_host.cs`), dark Windows 11 System Tray (`tray_host.cs`), and fan control |
 
 ---
 
 ## Quick Start (Windows)
 
 1. **Download or Clone** — Download the latest **Portable Release ZIP** from [GitHub Releases](https://github.com/Taufik322/VeloHUD/releases) (pre-compiled OSD &amp; Tray included) or clone this repo.
-2. **First-time PC setup** — Run `setup.bat` to install Python dependencies, open Windows Firewall ports (`8780` &amp; `8781`), and auto-generate local HTTPS certificates.
-3. **Start VeloHUD** — Double-click **`VeloHUD.exe`** (or run `start_dashboard.bat`) to silently launch the HTTP (`:8780`) &amp; HTTPS (`:8781`) servers, native OSD, System Tray, and open VeloHUD Studio.
+2. **First-time PC setup** — Run `scripts\setup.bat` to install Python dependencies, open Windows Firewall ports (`8780` &amp; `8781`), and auto-generate local HTTPS certificates.
+3. **Start VeloHUD** — Double-click **`VeloHUD.exe`** (or run `scripts\start_dashboard.bat`) to silently launch the HTTP (`:8780`) &amp; HTTPS (`:8781`) servers, native OSD, System Tray, and open VeloHUD Studio.
 4. **Connect Phone / Tablet** — Click **Connect Phone** in VeloHUD Studio (`http://127.0.0.1:8780/settings.html`) or right-click the System Tray icon → **Connect Phone (QR)**, then scan the QR code on the same Wi-Fi network.
    *(Tip: Tap **Add to Home Screen** in Safari / Chrome for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, scan the **iOS Local CA** tab once and enable trust under **Settings → General → About → Certificate Trust Settings**.)*
-5. **Auto-start on Windows logon (optional):** Run `install_autostart.bat` to launch VeloHUD silently with Administrator privileges on sign-in (no UAC prompt).
+5. **Auto-start on Windows logon (optional):** Run `scripts\install_autostart.bat` to launch VeloHUD silently with Administrator privileges on sign-in (no UAC prompt).
 
 ---
 
 ## Uninstall
 
-To cleanly remove VeloHUD from your PC, run **`uninstall.bat`** (as Administrator):
+To cleanly remove VeloHUD from your PC, run **`scripts\uninstall.bat`** (as Administrator):
 
 - Stops all running VeloHUD background services (`app/server.py`, `osd_host.exe`, `tray_host.exe`, and `typeperf.exe`).
 - Deletes Windows Auto-Start Scheduled Tasks (`VeloHUDAutoStart`) and Windows Firewall rules (ports `8780` &amp; `8781`).

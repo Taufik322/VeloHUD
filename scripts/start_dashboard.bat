@@ -1,6 +1,7 @@
 @echo off
 title VeloHUD Server
-cd /d "%~dp0"
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+cd /d "%ROOT%"
 
 :: Auto-elevate to Administrator (required for GPU fan control and DDC/CI)
 net session >nul 2>&1
@@ -23,11 +24,11 @@ if %errorlevel%==0 (
     taskkill /f /im tray_host.exe >nul 2>&1
     timeout /t 1 /nobreak >nul
 )
-if exist "%~dp0osd\osd_host_new.exe" move /y "%~dp0osd\osd_host_new.exe" "%~dp0osd\osd_host.exe" >nul 2>&1
-if exist "%~dp0osd\tray_host_new.exe" move /y "%~dp0osd\tray_host_new.exe" "%~dp0osd\tray_host.exe" >nul 2>&1
+if exist "%ROOT%\osd\osd_host_new.exe" move /y "%ROOT%\osd\osd_host_new.exe" "%ROOT%\osd\osd_host.exe" >nul 2>&1
+if exist "%ROOT%\osd\tray_host_new.exe" move /y "%ROOT%\osd\tray_host_new.exe" "%ROOT%\osd\tray_host.exe" >nul 2>&1
 
 echo [START] Starting VeloHUD Server (Administrator)...
-start "" /b pythonw "%~dp0app\server.py"
+start "" /b pythonw "%ROOT%\app\server.py"
 timeout /t 2 /nobreak >nul
 
 echo.

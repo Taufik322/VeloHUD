@@ -24,7 +24,7 @@ if (Test-Path $ZipPath) { Remove-Item -Force $ZipPath }
 New-Item -ItemType Directory -Force -Path $StageDir | Out-Null
 
 Write-Host "[1/3] Staging clean VeloHUD files..."
-foreach ($f in @("setup.bat", "start_dashboard.bat", "stop_dashboard.bat", "install_autostart.bat", "uninstall_autostart.bat", "uninstall.bat", "README.md", "LICENSE")) {
+foreach ($f in @("README.md", "LICENSE")) {
     Copy-Item (Join-Path $Root $f) (Join-Path $StageDir $f)
 }
 
@@ -35,7 +35,10 @@ New-Item -ItemType Directory -Force -Path `
     (Join-Path $StageDir "assets\css"), `
     (Join-Path $StageDir "assets\js"), `
     (Join-Path $StageDir "assets\icons"), `
-    (Join-Path $StageDir "osd\lhm") | Out-Null
+    (Join-Path $StageDir "osd\lhm"), `
+    (Join-Path $StageDir "scripts") | Out-Null
+
+Copy-Item (Join-Path $Root "scripts\*.bat") (Join-Path $StageDir "scripts\")
 
 Copy-Item (Join-Path $Root "app\*.py") (Join-Path $StageDir "app\")
 Copy-Item (Join-Path $Root "pages\*.html") (Join-Path $StageDir "pages\")
