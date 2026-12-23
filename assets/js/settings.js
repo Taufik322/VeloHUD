@@ -182,8 +182,13 @@ function setMonPage(p) {
   if (b0) b0.classList.toggle("active", curMonPage === 0);
   if (b1) b1.classList.toggle("active", curMonPage === 1);
   const fr = document.getElementById("liveDashFrame");
-  if (fr && fr.contentWindow && typeof fr.contentWindow.setMonitorPage === "function") {
-    fr.contentWindow.setMonitorPage(curMonPage);
+  if (fr && fr.contentWindow) {
+    if (typeof fr.contentWindow._snapToDashboard === "function") {
+      fr.contentWindow._snapToDashboard();
+    }
+    if (typeof fr.contentWindow.setMonitorPage === "function") {
+      fr.contentWindow.setMonitorPage(curMonPage);
+    }
   }
   renderAll();
 }
@@ -335,6 +340,9 @@ function syncLiveIframe() {
   const fr = document.getElementById("liveDashFrame");
   if (!fr || !fr.contentWindow) return;
   try {
+    if (typeof fr.contentWindow._snapToDashboard === "function") {
+      fr.contentWindow._snapToDashboard();
+    }
     if (typeof fr.contentWindow.applySettings === "function") {
       fr.contentWindow.applySettings(buildSettingsPayload());
     }
@@ -1993,6 +2001,9 @@ async function load() {
     fr.onload = () => {
       fitLivePhone();
       syncLiveIframe();
+      if (fr.contentWindow && typeof fr.contentWindow._snapToDashboard === "function") {
+        fr.contentWindow._snapToDashboard();
+      }
       if (curMonPage === 1 && fr.contentWindow && typeof fr.contentWindow.setMonitorPage === "function") {
         fr.contentWindow.setMonitorPage(1);
       }

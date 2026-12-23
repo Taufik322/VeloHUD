@@ -1258,7 +1258,10 @@ if ("scrollRestoration" in history) {
 const _pager = document.getElementById("pager");
 let _curVertPage = 1;
 
+const _IS_PREVIEW_EARLY = new URLSearchParams(window.location.search).get("preview") === "1";
+
 function openNowPlaying() {
+  if (_IS_PREVIEW_EARLY) return;
   if (_pager) _pager.scrollTo({ top: 0, behavior: "smooth" });
 }
 window.openNowPlaying = openNowPlaying;
@@ -1267,6 +1270,16 @@ if (_pager) {
   const snapToMonitor = () => {
     const mon = $("pageMonitor");
     if (!mon) return;
+    if (_IS_PREVIEW_EARLY) {
+      const np = $("pageNowPlaying");
+      if (np) np.style.display = "none";
+      const sc = $("pageShortcuts");
+      if (sc) sc.style.display = "none";
+      _pager.scrollTop = 0;
+      _curVertPage = 1;
+      document.body.classList.remove("on-np-page");
+      return;
+    }
     _pager.style.scrollSnapType = "none";
     _pager.scrollTop = mon.offsetTop;
     _curVertPage = 1;
@@ -1280,6 +1293,9 @@ if (_pager) {
   snapToMonitor();
   window.addEventListener("load", snapToMonitor, { once: true });
   window.addEventListener("pageshow", snapToMonitor);
+  window.addEventListener("resize", () => {
+    if (_IS_PREVIEW_EARLY) snapToMonitor();
+  });
 
   let _scrollT = null;
   _pager.addEventListener("scroll", () => {
