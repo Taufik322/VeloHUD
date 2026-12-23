@@ -257,7 +257,7 @@ namespace VeloHudInstaller
             // 2. Install pip dependencies
             SetStatus("[2/5] Installing Python dependencies (psutil, pillow, numpy, pyvirtualcam)...");
             Log("[2/5] Installing psutil, pillow, numpy, pyvirtualcam...");
-            int pipRc = RunProcess(py, "-m pip install --upgrade psutil pillow numpy pyvirtualcam", 180000);
+            int pipRc = RunProcess(py, "-m pip install --upgrade psutil pillow numpy pyvirtualcam pyaudiowpatch winrt-runtime winrt-Windows.Foundation winrt-Windows.Media.Control winrt-Windows.Storage.Streams", 180000);
             Log(pipRc == 0 ? "  [OK] Dependencies installed." : "  [WARN] pip exited with code " + pipRc);
 
             // 3. Firewall rules

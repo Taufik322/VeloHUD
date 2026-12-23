@@ -5,6 +5,7 @@ import ctypes
 import hashlib
 import json
 import os
+import queue
 import re
 import shutil
 import socket
@@ -52,6 +53,8 @@ from app.state import (
     is_metrics_active,
     touch_metrics_req,
 )
+from app.audio_stream import AUDIO_STREAM
+from app.media_session import MEDIA_MGR
 from app.telemetry import PingWatcher, TaskMgrGpuWatcher, TelemetryCollector
 from app.webcam import CAM_MGR
 
@@ -179,6 +182,57 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     CAM_MGR.stop_stream()
         except Exception:
             pass
+
+    @staticmethod
+    def _ws_frame(opcode: int, payload: bytes) -> bytes:
+        b0 = 0x80 | (opcode & 0x0F)
+        n = len(payload)
+        if n < 126:
+            return bytes([b0, n]) + payload
+        if n < 65536:
+            return struct.pack("!BBH", b0, 126, n) + payload
+        return struct.pack("!BBQ", b0, 127, n) + payload
+
+    def _handle_audio_ws(self) -> None:
+        """RFC 6455 binary WebSocket streaming live Windows WASAPI Loopback PCM to phone."""
+        ws_key = self.headers.get("Sec-WebSocket-Key", "").strip()
+        if not ws_key:
+            self.send_error(400, "Missing Sec-WebSocket-Key")
+            return
+        accept = base64.b64encode(
+            hashlib.sha1((ws_key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode("ascii")).digest()
+        ).decode("ascii")
+        self.wfile.write(
+            (
+                "HTTP/1.1 101 Switching Protocols\r\n"
+                "Upgrade: websocket\r\n"
+                "Connection: Upgrade\r\n"
+                f"Sec-WebSocket-Accept: {accept}\r\n\r\n"
+            ).encode("ascii")
+        )
+        self.wfile.flush()
+        self.close_connection = True
+
+        q, meta = AUDIO_STREAM.subscribe()
+        try:
+            self.wfile.write(self._ws_frame(0x1, json.dumps(meta).encode("utf-8")))
+            self.wfile.flush()
+            if q is None:
+                self.wfile.write(self._ws_frame(0x8, b""))
+                self.wfile.flush()
+                return
+            while True:
+                try:
+                    chunk = q.get(timeout=2.0)
+                    self.wfile.write(self._ws_frame(0x2, chunk))
+                    self.wfile.flush()
+                except queue.Empty:
+                    self.wfile.write(self._ws_frame(0x1, b'{"ping":1}'))
+                    self.wfile.flush()
+        except Exception:
+            pass
+        finally:
+            AUDIO_STREAM.unsubscribe(q)
 
     def log_message(self, format: str, *args) -> None:
         return
@@ -561,6 +615,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if path == "/api/cam/ws":
             self._handle_cam_ws()
+            return
+
+        if path == "/api/audio/ws":
+            self._handle_audio_ws()
+            return
+
+        if path == "/api/audio/stream_status":
+            self._send_json(200, AUDIO_STREAM.status())
+            return
+
+        if path == "/api/media/now":
+            touch_metrics_req()
+            self._send_json(200, MEDIA_MGR.snapshot())
+            return
+
+        if path == "/api/media/lyrics":
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            tid = (qs.get("id") or [""])[0]
+            self._send_json(200, MEDIA_MGR.get_lyrics(tid))
+            return
+
+        if path == "/api/media/art":
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            is_bg = (qs.get("mode") or [""])[0] == "bg"
+            raw, ctype = MEDIA_MGR.get_art(bg=is_bg)
+            if not raw:
+                self.send_error(404, "No Album Art")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
             return
 
         if path == "/api/cam/status":
