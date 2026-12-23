@@ -805,18 +805,13 @@ class LaptopControlController:
             for role in (0, 1, 2):
                 if SetDef(pc_ptr, device_id, role) == 0:
                     ok = True
-            if ok:
-                try:
-                    LAPTOP_CTRL.refresh_virtual_speaker_state()
-                except Exception:
-                    pass
-                if emit_osd:
-                    dev_name = "Audio Output"
-                    for d in LaptopControlController.list_audio_outputs():
-                        if d.get("id") == device_id:
-                            dev_name = d.get("name") or dev_name
-                            break
-                    OSD.show("output", dev_name)
+            if ok and emit_osd:
+                dev_name = "Audio Output"
+                for d in LaptopControlController.list_audio_outputs():
+                    if d.get("id") == device_id:
+                        dev_name = d.get("name") or dev_name
+                        break
+                OSD.show("output", dev_name)
             return ok
         except Exception:
             return False
@@ -1163,8 +1158,6 @@ class LaptopControlController:
                 with self._lock:
                     self._prev_hw_output_id = cur_id
                 self.set_audio_output(virt_id, emit_osd=True)
-            else:
-                self.refresh_virtual_speaker_state()
         else:
             if cur_id == virt_id:
                 with self._lock:
@@ -1173,8 +1166,7 @@ class LaptopControlController:
                 target_id = prev_id or self.find_fallback_hardware_speaker_id()
                 if target_id and target_id != virt_id:
                     self.set_audio_output(target_id, emit_osd=True)
-            else:
-                self.refresh_virtual_speaker_state()
+        self.refresh_virtual_speaker_state()
         return True, self.snapshot()
 
     def dispatch(self, payload: dict) -> tuple[bool, dict]:
