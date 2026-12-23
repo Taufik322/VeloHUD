@@ -774,6 +774,28 @@ class LaptopControlController:
                         hr2 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_PKEY), ctypes.POINTER(_PVAR))(vt(ps, 6))(ps, ctypes.byref(pk_desc), ctypes.byref(nv))
                         ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(vt(ps, 7))(ps)
                         if hr2 == 0:
+                            # Also hide/disable the unused VB-CABLE Recording/Input endpoint ("CABLE Output")
+                            try:
+                                cap_coll = ctypes.c_void_p()
+                                if ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vt(ep, 3))(ep, 1, 1, ctypes.byref(cap_coll)) == 0 and cap_coll.value:
+                                    c_cnt = ctypes.c_uint32(0)
+                                    ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(vt(cap_coll, 3))(cap_coll, ctypes.byref(c_cnt))
+                                    c_item = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vt(cap_coll, 4))
+                                    pc = ctypes.c_void_p()
+                                    if ole32.CoCreateInstance(ctypes.byref(_GUID.from_str("{870af99c-171d-4f9e-af0d-e63df40c2bc9}")), None, 23, ctypes.byref(_GUID.from_str("{f8679f50-850a-41cf-9c72-430f290290c8}")), ctypes.byref(pc)) == 0 and pc.value:
+                                        SetVis = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int)(vt(pc, 14))
+                                        for j in range(c_cnt.value):
+                                            cd = ctypes.c_void_p()
+                                            if c_item(cap_coll, j, ctypes.byref(cd)) != 0 or not cd.value:
+                                                continue
+                                            cid = ctypes.c_wchar_p()
+                                            cps = ctypes.c_void_p()
+                                            cpv = _PVAR()
+                                            if ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_wchar_p))(vt(cd, 5))(cd, ctypes.byref(cid)) == 0 and cid.value and ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vt(cd, 4))(cd, 0, ctypes.byref(cps)) == 0 and cps.value and ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_PKEY), ctypes.POINTER(_PVAR))(vt(cps, 5))(cps, ctypes.byref(pk_fn), ctypes.byref(cpv)) == 0 and cpv.vt == 31 and cpv.val:
+                                                if "vb-audio" in cpv.val.lower() or "cable output" in cpv.val.lower():
+                                                    SetVis(pc, cid.value, 0)
+                            except Exception:
+                                pass
                             return True, f"Renamed '{pv.val}' -> '{new_name}'"
                         return False, f"SetValue failed (hr={hex(hr2 & 0xFFFFFFFF)})"
             return False, "VB-CABLE render endpoint not found"
