@@ -25,6 +25,8 @@ class AudioLoopbackBroadcaster:
         self._stop_ev = threading.Event()
         self._thread: Optional[threading.Thread] = None
         self._device_name: str = ""
+        self._is_virtual: bool = False
+        self._prev_output_id: str = ""
         self._sample_rate: int = 48000
         self._channels: int = 2
         self._out_channels: int = 2
@@ -42,6 +44,7 @@ class AudioLoopbackBroadcaster:
                 "active": self._thread is not None and self._thread.is_alive(),
                 "clients": len(self._clients),
                 "device": self._device_name,
+                "virtual": self._is_virtual,
                 "sample_rate": self._sample_rate,
                 "channels": self._out_channels,
                 "packets": self._packets_sent,
@@ -63,15 +66,27 @@ class AudioLoopbackBroadcaster:
             except Exception:
                 pass
 
+    @staticmethod
+    def _pick_loopback_device(pa) -> Tuple[dict, bool]:
+        """Prefer dedicated VeloHUD Speaker / VB-CABLE loopback if installed; fallback to default output."""
+        try:
+            for lb in pa.get_loopback_device_info_generator():
+                nm = str(lb.get("name", "")).lower()
+                if any(k in nm for k in ("velohud", "vb-audio", "cable input")):
+                    return lb, True
+        except Exception:
+            pass
+        return pa.get_default_wasapi_loopback(), False
+
     def _capture_loop(self) -> None:
         while not self._stop_ev.is_set():
             pa = None
             stream = None
             try:
                 pa = pyaudio.PyAudio()
-                lb = pa.get_default_wasapi_loopback()
+                lb, is_virt = self._pick_loopback_device(pa)
                 dev_idx = int(lb["index"])
-                dev_name = str(lb.get("name", "Default Output")).replace(" [Loopback]", "")
+                dev_name = "VeloHUD Speaker" if is_virt else str(lb.get("name", "Default Output")).replace(" [Loopback]", "")
                 rate = int(lb.get("defaultSampleRate", 48000) or 48000)
                 ch = max(1, int(lb.get("maxInputChannels", 2) or 2))
                 out_ch = 2 if (ch > 2 and np is not None) else ch
@@ -79,6 +94,7 @@ class AudioLoopbackBroadcaster:
 
                 with self._lock:
                     self._device_name = dev_name
+                    self._is_virtual = is_virt
                     self._sample_rate = rate
                     self._channels = ch
                     self._out_channels = out_ch
@@ -135,16 +151,17 @@ class AudioLoopbackBroadcaster:
         pa = None
         try:
             pa = pyaudio.PyAudio()
-            lb = pa.get_default_wasapi_loopback()
+            lb, is_virt = self._pick_loopback_device(pa)
             rate = int(lb.get("defaultSampleRate", 48000) or 48000)
             ch = max(1, int(lb.get("maxInputChannels", 2) or 2))
             out_ch = 2 if (ch > 2 and np is not None) else ch
-            name = str(lb.get("name", "Default Output")).replace(" [Loopback]", "")
+            name = "VeloHUD Speaker" if is_virt else str(lb.get("name", "Default Output")).replace(" [Loopback]", "")
             self._device_name = name
+            self._is_virtual = is_virt
             self._sample_rate = rate
             self._channels = ch
             self._out_channels = out_ch
-            return {"sampleRate": rate, "channels": out_ch, "device": name}
+            return {"sampleRate": rate, "channels": out_ch, "device": name, "virtual": is_virt}
         except Exception as exc:
             self._last_error = str(exc)
             return {"error": str(exc)}
@@ -160,6 +177,19 @@ class AudioLoopbackBroadcaster:
         with self._lock:
             if pyaudio is None:
                 return None, {"error": "pyaudiowpatch is not installed"}
+            was_empty = len(self._clients) == 0
+            # Auto-route Windows default output to dedicated VeloHUD Speaker (zero laptop bleed!)
+            if was_empty:
+                try:
+                    from app.hardware import LaptopControlController
+                    virt_id = LaptopControlController.find_virtual_speaker_id()
+                    if virt_id:
+                        cur_id = LaptopControlController.get_default_audio_output_id()
+                        if cur_id and cur_id != virt_id:
+                            self._prev_output_id = cur_id
+                            LaptopControlController.set_audio_output(virt_id, emit_osd=True)
+                except Exception:
+                    pass
             meta = self._probe_meta()
             if "error" in meta:
                 return None, meta
@@ -173,10 +203,22 @@ class AudioLoopbackBroadcaster:
     def unsubscribe(self, q: Optional[queue.Queue]) -> None:
         if q is None:
             return
+        restore_id = ""
         with self._lock:
             self._clients.discard(q)
             if not self._clients:
                 self._stop_ev.set()
+                if self._prev_output_id:
+                    restore_id = self._prev_output_id
+                    self._prev_output_id = ""
+        if restore_id:
+            try:
+                from app.hardware import LaptopControlController
+                virt_id = LaptopControlController.find_virtual_speaker_id()
+                if LaptopControlController.get_default_audio_output_id() == virt_id:
+                    LaptopControlController.set_audio_output(restore_id, emit_osd=True)
+            except Exception:
+                pass
 
 
 AUDIO_STREAM = AudioLoopbackBroadcaster()

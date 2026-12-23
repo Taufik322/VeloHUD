@@ -649,33 +649,39 @@ class LaptopControlController:
                         name = ctypes.wstring_at(pv.val)
                 is_act = (pid.value == def_id)
                 low_full = name.lower()
-                if not is_act and ("steam streaming" in low_full or "vb-audio" in low_full):
+                if not is_act and "steam streaming" in low_full:
                     continue
-                short_name = name.split("(")[0].strip() if "(" in name else name
-                if short_name.lower() in ("speakers", "headphones", "headset") and "(" in name:
-                    inner = name.split("(", 1)[1].rsplit(")", 1)[0].strip()
-                    if "realtek" in inner.lower():
-                        short_name = "Speakers"
-                    elif "usb" in inner.lower():
-                        short_name = short_name.title()
-                    else:
-                        short_name = inner[:16].strip()
-                if len(short_name) > 16:
-                    short_name = short_name[:15].rstrip() + "…"
-                if any(k in low_full for k in ("bluetooth", "airpods", "buds", "tws", "bth", "hands-free", "stereo")):
-                    kind = "bluetooth"
-                elif any(k in low_full for k in ("nvidia", "amd high def", "hdmi", "display", "monitor", "dp")):
-                    kind = "monitor"
-                elif any(k in low_full for k in ("headset", "headphone", "usb audio", "dbe", "hyperx", "razer", "logitech", "steelseries")):
-                    kind = "headset"
+                is_velohud = any(k in low_full for k in ("velohud", "vb-audio", "cable input"))
+                if is_velohud:
+                    short_name = "VeloHUD Speaker"
+                    kind = "phone"
                 else:
-                    kind = "speaker"
+                    short_name = name.split("(")[0].strip() if "(" in name else name
+                    if short_name.lower() in ("speakers", "headphones", "headset") and "(" in name:
+                        inner = name.split("(", 1)[1].rsplit(")", 1)[0].strip()
+                        if "realtek" in inner.lower():
+                            short_name = "Speakers"
+                        elif "usb" in inner.lower():
+                            short_name = short_name.title()
+                        else:
+                            short_name = inner[:16].strip()
+                    if len(short_name) > 16:
+                        short_name = short_name[:15].rstrip() + "…"
+                    if any(k in low_full for k in ("bluetooth", "airpods", "buds", "tws", "bth", "hands-free", "stereo")):
+                        kind = "bluetooth"
+                    elif any(k in low_full for k in ("nvidia", "amd high def", "hdmi", "display", "monitor", "dp")):
+                        kind = "monitor"
+                    elif any(k in low_full for k in ("headset", "headphone", "usb audio", "dbe", "hyperx", "razer", "logitech", "steelseries")):
+                        kind = "headset"
+                    else:
+                        kind = "speaker"
                 out.append({
                     "id": pid.value,
                     "name": short_name or "Output",
                     "full_name": name,
                     "kind": kind,
                     "active": is_act,
+                    "is_virtual": is_velohud,
                 })
         except Exception:
             pass
@@ -683,7 +689,21 @@ class LaptopControlController:
         return out
 
     @staticmethod
-    def set_audio_output(device_id: str) -> bool:
+    def get_default_audio_output_id() -> str:
+        for d in LaptopControlController.list_audio_outputs():
+            if d.get("active"):
+                return str(d.get("id") or "")
+        return ""
+
+    @staticmethod
+    def find_virtual_speaker_id() -> str:
+        for d in LaptopControlController.list_audio_outputs():
+            if d.get("is_virtual"):
+                return str(d.get("id") or "")
+        return ""
+
+    @staticmethod
+    def set_audio_output(device_id: str, emit_osd: bool = True) -> bool:
         if not device_id:
             return False
         class _GUID(ctypes.Structure):
@@ -707,7 +727,7 @@ class LaptopControlController:
             for role in (0, 1, 2):
                 if SetDef(pc_ptr, device_id, role) == 0:
                     ok = True
-            if ok:
+            if ok and emit_osd:
                 dev_name = "Audio Output"
                 for d in LaptopControlController.list_audio_outputs():
                     if d.get("id") == device_id:

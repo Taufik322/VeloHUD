@@ -120,6 +120,7 @@ VeloHUD works out of the box after running `setup.bat`, and you can install thes
 | :--- | :--- | :--- |
 | **[MSI Afterburner](https://www.msi.com/Landing/afterburner/graphics-cards)** | Detailed CPU/GPU temperature, clock, wattage &amp; FPS telemetry (`MAHMSharedMemory`) | Falls back automatically to `nvidia-smi` &amp; Windows WMI |
 | **[OBS Studio](https://obsproject.com/)** | Routes the **Wireless Phone Webcam** (`/cam`) into OBS Virtual Camera for Zoom, Meet &amp; Discord | All HUD, Control Center, Shortcuts &amp; Lockscreen features still work |
+| **Dedicated `VeloHUD Speaker`** (`scripts/install_virtual_speaker.bat`) | Installs the free WHQL-signed **VB-CABLE** virtual audio driver and renames it to **`VeloHUD Speaker`** so Windows routes audio exclusively to your phone (auto-switches on/off with zero laptop speaker bleed) | Wireless Phone Speaker mirrors your active Windows output via WASAPI Loopback |
 | **[Git for Windows](https://git-scm.com/downloads/win)** *(or OpenSSL)* | Auto-generates local HTTPS certificates (`:8781`) for trusted iOS PWA &amp; Webcam | Runs over local HTTP (`:8780`) |
 
 ---
