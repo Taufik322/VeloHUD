@@ -54,8 +54,12 @@
   - Supports custom uploaded icons, custom background wallpapers with adjustable dim level, and color-matched **Ambient Icon Glow**.
 - **Control Center v5 (Pure OLED)**
   - Monochrome Volume &amp; Brightness touch pillars supporting multi-monitor **DDC/CI** and native Win32 `\\.\LCD` IOCTL.
-  - Spring-animated **Per-App Audio Mixer** with native Windows `.exe` icons and **Audio Output Device Switcher** (Speakers / Headset / Monitor / Bluetooth).
-  - Media Transport (Play/Pause/Prev/Next + live track metadata), Global Mic Mute, Windows 11 Night Light, Display Project Mode (`PC Only` / `Duplicate` / `Extend` / `2nd Only`), optional Laptop Keyboard Backlight, plus Lock / Display Off / Snip / Sleep actions.
+  - Spring-animated **Per-App Audio Mixer** with native Windows `.exe` icons and **Audio Output Device Switcher** (Speakers / Headset / Monitor / Bluetooth / `VeloHUD Speaker`).
+  - Media Transport (Play/Pause/Prev/Next) with **Now Playing synced lyrics** and **HD / animated cover art**.
+  - Global Mic Mute, Windows 11 Night Light, Display Project Mode (`PC Only` / `Duplicate` / `Extend` / `2nd Only`), optional Laptop Keyboard Backlight, plus Lock / Display Off / Snip / Sleep actions.
+- **Wireless Phone Speaker + 7-Band EQ**
+  - Streams Windows audio live to your phone over low-latency WebSocket (`/api/audio/ws`) with a built-in **7-band equalizer**.
+  - Optional dedicated **`VeloHUD Speaker`** virtual output (WHQL-signed VB-CABLE, included as a default option in `Setup.exe` and `scripts/setup.bat`) with **2-way real-time sync** between Windows Sound Output (`Win + Ctrl + V`) and the phone **`SPKR`** button — laptop speakers stay completely silent while streaming.
 - **Live Process Manager &amp; Remote Task Killer**
   - Live process list sorted by RAM or CPU, grouped or flat view, Pause/Freeze toggle, and 1-tap remote End Task (`/api/procs/kill`).
 - **OLED Standby Lockscreen + Interactive 2D Vector Cat**
@@ -77,11 +81,11 @@
 
 | Path | Description |
 | :--- | :--- |
-| `Setup.exe` | Dark-mode Windows 11 GUI first-time installer (Python, deps, Firewall, Auto-Start &amp; QR launch) |
+| `Setup.exe` | Dark-mode Windows 11 GUI first-time installer (Python, deps, Firewall, `VeloHUD Speaker`, Auto-Start &amp; QR launch) |
 | `VeloHUD.exe` | Native silent launcher at root (starts server, OSD, Tray &amp; opens VeloHUD Studio) |
 | `Uninstall.exe` | Dark-mode Windows 11 GUI uninstaller at root (or CLI via `scripts/uninstall.bat`) |
-| `scripts/` | Maintenance &amp; build scripts (`setup.bat`, `start_dashboard.bat`, `stop_dashboard.bat`, `install_autostart.bat`, `uninstall_autostart.bat`, `uninstall.bat`, `build_release.ps1`) |
-| `app/` | Modular Python backend (`server.py`, `telemetry.py`, `hardware.py`, `shortcuts.py`, `webcam.py`, `processes.py`, `lock_watcher.py`, `settings_store.py`) |
+| `scripts/` | Maintenance &amp; build scripts (`setup.bat`, `start_dashboard.bat`, `stop_dashboard.bat`, `install_virtual_speaker.bat`, `install_autostart.bat`, `uninstall_autostart.bat`, `uninstall.bat`, `build_release.ps1`) |
+| `app/` | Modular Python backend (`server.py`, `telemetry.py`, `hardware.py`, `audio_stream.py`, `media_session.py`, `shortcuts.py`, `webcam.py`, `processes.py`, `lock_watcher.py`, `settings_store.py`) |
 | `pages/` | HTML views: `index.html` (HUD, Control Center, Shortcuts, Process Manager &amp; Lockscreen PWA), `settings.html` (VeloHUD Studio), `cam.html`, `cam-view.html` |
 | `assets/` | Frontend CSS, JS (`dashboard.js`, `lock_cat.js`, `settings.js`, `qr.js`), PWA icons, README previews &amp; user uploads |
 | `config/settings.example.json` | Sample layout &amp; theme configuration (`config/settings.json` is gitignored per machine) |
@@ -92,7 +96,7 @@
 ## Quick Start (Windows)
 
 1. **Download or Clone** — Download the latest **Portable Release ZIP** from [GitHub Releases](https://github.com/Taufik322/VeloHUD/releases) (pre-compiled OSD &amp; Tray included) or clone this repo.
-2. **First-time PC setup** — Double-click **`Setup.exe`** (or run `scripts\setup.bat`) to install Python dependencies, open Windows Firewall ports (`8780` &amp; `8781`), register optional Auto-Start, and launch QR Phone Pairing.
+2. **First-time PC setup** — Double-click **`Setup.exe`** (or run `scripts\setup.bat`) to install Python dependencies (`psutil`, `pillow`, `numpy`, `pyvirtualcam`, `pyaudiowpatch`, `winrt-*`), open Windows Firewall ports (`8780` &amp; `8781`), optionally install the dedicated **`VeloHUD Speaker`** virtual audio output (checked by default), register optional Auto-Start, and launch QR Phone Pairing.
 3. **Start VeloHUD** — Double-click **`VeloHUD.exe`** (or run `scripts\start_dashboard.bat`) to silently launch the HTTP (`:8780`) &amp; HTTPS (`:8781`) servers, native OSD, System Tray, and open VeloHUD Studio.
 4. **Connect Phone / Tablet** — Click **Connect Phone** in VeloHUD Studio (`http://127.0.0.1:8780/settings.html`) or right-click the System Tray icon → **Connect Phone (QR)**, then scan the QR code on the same Wi-Fi network.
    *(Tip: Tap **Add to Home Screen** in Safari / Chrome for full-screen Pure OLED PWA mode. For trusted HTTPS / Wireless Webcam on iOS, scan the **iOS Local CA** tab once and enable trust under **Settings → General → About → Certificate Trust Settings**.)*
@@ -107,7 +111,7 @@ To cleanly remove VeloHUD from your PC, double-click **`Uninstall.exe`** (dark-m
 - Stops all running VeloHUD background services (`app/server.py`, `osd_host.exe`, `tray_host.exe`, and `typeperf.exe`).
 - Deletes Windows Auto-Start Scheduled Tasks (`VeloHUDAutoStart`) and Windows Firewall rules (ports `8780` &amp; `8781`).
 - Cleans up auto-generated local HTTPS certificates (`certs/`), icon caches (`icon_cache/`), and `__pycache__/`.
-- Prompts interactively whether to also remove personal settings (`config/settings.json` &amp; `assets/uploads/`) and Python `pip` packages (`psutil`, `pillow`, `numpy`, `pyvirtualcam`).
+- Prompts interactively whether to also remove personal settings (`config/settings.json` &amp; `assets/uploads/`) and Python `pip` packages (`psutil`, `pillow`, `numpy`, `pyvirtualcam`, `pyaudiowpatch`).
 - After completion, you can safely delete the project folder (and optionally remove the local CA profile on iOS under **Settings → General → VPN &amp; Device Management**).
 
 ---
@@ -120,7 +124,7 @@ VeloHUD works out of the box after running `setup.bat`, and you can install thes
 | :--- | :--- | :--- |
 | **[MSI Afterburner](https://www.msi.com/Landing/afterburner/graphics-cards)** | Detailed CPU/GPU temperature, clock, wattage &amp; FPS telemetry (`MAHMSharedMemory`) | Falls back automatically to `nvidia-smi` &amp; Windows WMI |
 | **[OBS Studio](https://obsproject.com/)** | Routes the **Wireless Phone Webcam** (`/cam`) into OBS Virtual Camera for Zoom, Meet &amp; Discord | All HUD, Control Center, Shortcuts &amp; Lockscreen features still work |
-| **Dedicated `VeloHUD Speaker`** (`scripts/install_virtual_speaker.bat`) | Installs the free WHQL-signed **VB-CABLE** virtual audio driver and renames it to **`VeloHUD Speaker`** so Windows routes audio exclusively to your phone (auto-switches on/off with zero laptop speaker bleed) | Wireless Phone Speaker mirrors your active Windows output via WASAPI Loopback |
+| **Dedicated `VeloHUD Speaker`** *(included in `Setup.exe` / `scripts/install_virtual_speaker.bat`)* | Installs the free WHQL-signed **VB-CABLE** virtual audio driver and renames it to **`VeloHUD Speaker`** so Windows routes audio exclusively to your phone with **2-way sync** (zero laptop speaker bleed) | Wireless Phone Speaker mirrors your active Windows output via WASAPI Loopback |
 | **[Git for Windows](https://git-scm.com/downloads/win)** *(or OpenSSL)* | Auto-generates local HTTPS certificates (`:8781`) for trusted iOS PWA &amp; Webcam | Runs over local HTTP (`:8780`) |
 
 ---
