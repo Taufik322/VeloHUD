@@ -109,6 +109,7 @@ class AudioLoopbackBroadcaster:
                     frames_per_buffer=frames,
                 )
 
+                silent_chunks = 0
                 while not self._stop_ev.is_set():
                     with self._lock:
                         if not self._clients:
@@ -122,7 +123,12 @@ class AudioLoopbackBroadcaster:
                             if np is not None:
                                 arr = np.frombuffer(raw, dtype=np.int16)
                                 if not np.any(arr):
-                                    continue
+                                    silent_chunks += 1
+                                    # Keep sending silence for ~1.0s (40 x 25ms) so micro-pauses stay smooth
+                                    if silent_chunks > 40:
+                                        continue
+                                else:
+                                    silent_chunks = 0
                                 if ch > 2:
                                     raw = arr.reshape(-1, ch)[:, :2].astype(np.int16, copy=False).tobytes()
                             self._broadcast(raw)
@@ -173,7 +179,7 @@ class AudioLoopbackBroadcaster:
                     pass
 
     def subscribe(self) -> Tuple[Optional[queue.Queue], Dict[str, object]]:
-        q: queue.Queue = queue.Queue(maxsize=4)
+        q: queue.Queue = queue.Queue(maxsize=12)
         with self._lock:
             if pyaudio is None:
                 return None, {"error": "pyaudiowpatch is not installed"}

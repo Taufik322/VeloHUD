@@ -629,8 +629,8 @@ function _connectSpeakerWs() {
     if (spkrCtx.state !== "running") return;
 
     const now = spkrCtx.currentTime;
-    // Never rewind spkrNextTime onto playing audio (prevents speedup/overlap); drop excess chunk to catch up cleanly
-    if (spkrNextTime > now + 0.135) return;
+    // Allow up to 320ms jitter headroom before dropping excess chunks to catch up cleanly
+    if (spkrNextTime > now + 0.320) return;
 
     const i16 = new Int16Array(ev.data);
     const frames = Math.floor(i16.length / spkrCh);
@@ -649,8 +649,8 @@ function _connectSpeakerWs() {
       for (let i = 0; i < frames; i++) ch0[i] = i16[i] / 32768;
     }
 
-    if (spkrNextTime < now + 0.010) {
-      spkrNextTime = now + 0.045;
+    if (spkrNextTime < now + 0.012) {
+      spkrNextTime = now + 0.120;
     }
     const src = spkrCtx.createBufferSource();
     src.buffer = buf;
