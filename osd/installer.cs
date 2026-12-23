@@ -62,6 +62,7 @@ namespace VeloHudInstaller
 
         private readonly string _rootDir;
         private readonly CheckBox _chkAutostart;
+        private readonly CheckBox _chkVirtualSpeaker;
         private readonly CheckBox _chkLaunch;
         private readonly TextBox _logBox;
         private readonly Label _lblStatus;
@@ -77,7 +78,7 @@ namespace VeloHudInstaller
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(500, 420);
+            ClientSize = new Size(500, 448);
             BackColor = Color.FromArgb(16, 18, 24);
             ForeColor = Color.FromArgb(241, 245, 249);
             Font = new Font("Segoe UI", 9.5f);
@@ -101,7 +102,7 @@ namespace VeloHudInstaller
 
             Label sub = new Label
             {
-                Text = "Automatic setup: Python 3, dependencies, Windows Firewall (8780/8781), OSD & Tray.",
+                Text = "Automatic setup: Python 3, dependencies, Firewall, VeloHUD Speaker, OSD & Tray.",
                 ForeColor = Color.FromArgb(148, 163, 184),
                 Location = new Point(22, 48),
                 Size = new Size(456, 20)
@@ -118,11 +119,21 @@ namespace VeloHudInstaller
             };
             Controls.Add(_chkAutostart);
 
+            _chkVirtualSpeaker = new CheckBox
+            {
+                Text = "Install dedicated \"VeloHUD Speaker\" virtual audio output (VB-CABLE)",
+                ForeColor = Color.FromArgb(226, 232, 240),
+                Location = new Point(24, 106),
+                Size = new Size(454, 24),
+                Checked = true
+            };
+            Controls.Add(_chkVirtualSpeaker);
+
             _chkLaunch = new CheckBox
             {
                 Text = "Start VeloHUD & open QR Phone Pairing when setup finishes",
                 ForeColor = Color.FromArgb(226, 232, 240),
-                Location = new Point(24, 106),
+                Location = new Point(24, 134),
                 Size = new Size(454, 24),
                 Checked = true
             };
@@ -137,7 +148,7 @@ namespace VeloHudInstaller
                 ForeColor = Color.FromArgb(203, 213, 225),
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = new Font("Consolas", 8.8f),
-                Location = new Point(22, 142),
+                Location = new Point(22, 170),
                 Size = new Size(456, 182),
                 Text = "Ready to install VeloHUD in:\r\n" + _rootDir + "\r\n\r\nClick Install to begin."
             };
@@ -147,7 +158,7 @@ namespace VeloHudInstaller
             {
                 Text = "Idle",
                 ForeColor = Color.FromArgb(148, 163, 184),
-                Location = new Point(22, 334),
+                Location = new Point(22, 362),
                 Size = new Size(456, 20)
             };
             Controls.Add(_lblStatus);
@@ -155,7 +166,7 @@ namespace VeloHudInstaller
             _btnClose = new Button
             {
                 Text = "Close",
-                Location = new Point(256, 366),
+                Location = new Point(256, 394),
                 Size = new Size(96, 34),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(30, 35, 46),
@@ -169,7 +180,7 @@ namespace VeloHudInstaller
             _btnInstall = new Button
             {
                 Text = "Install VeloHUD",
-                Location = new Point(362, 366),
+                Location = new Point(362, 394),
                 Size = new Size(116, 34),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(200, 255, 46),
@@ -215,13 +226,15 @@ namespace VeloHudInstaller
             _btnInstall.Enabled = false;
             _btnClose.Enabled = false;
             _chkAutostart.Enabled = false;
+            _chkVirtualSpeaker.Enabled = false;
             _chkLaunch.Enabled = false;
             _logBox.Clear();
 
             bool wantAuto = _chkAutostart.Checked;
+            bool wantVirtualSpeaker = _chkVirtualSpeaker.Checked;
             bool wantLaunch = _chkLaunch.Checked;
 
-            bool success = await Task.Run(() => RunSetup(wantAuto, wantLaunch));
+            bool success = await Task.Run(() => RunSetup(wantAuto, wantVirtualSpeaker, wantLaunch));
 
             _btnClose.Enabled = true;
             if (success)
@@ -236,14 +249,14 @@ namespace VeloHudInstaller
             }
         }
 
-        private bool RunSetup(bool wantAuto, bool wantLaunch)
+        private bool RunSetup(bool wantAuto, bool wantVirtualSpeaker, bool wantLaunch)
         {
             // 1. Find or install Python 3
-            SetStatus("[1/5] Checking Python 3...");
+            SetStatus("[1/6] Checking Python 3...");
             string py = FindPythonExe("python.exe");
             if (string.IsNullOrEmpty(py))
             {
-                Log("[1/5] Python 3 not found. Installing Python 3.12 via winget...");
+                Log("[1/6] Python 3 not found. Installing Python 3.12 via winget...");
                 int rc = RunProcess("winget.exe", "install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements", 180000);
                 py = FindPythonExe("python.exe");
                 if (rc != 0 || string.IsNullOrEmpty(py))
@@ -252,17 +265,17 @@ namespace VeloHudInstaller
                     return false;
                 }
             }
-            Log("[1/5] Python ready: " + py);
+            Log("[1/6] Python ready: " + py);
 
             // 2. Install pip dependencies
-            SetStatus("[2/5] Installing Python dependencies (psutil, pillow, numpy, pyvirtualcam)...");
-            Log("[2/5] Installing psutil, pillow, numpy, pyvirtualcam...");
+            SetStatus("[2/6] Installing Python dependencies (psutil, pillow, numpy, pyvirtualcam)...");
+            Log("[2/6] Installing psutil, pillow, numpy, pyvirtualcam, pyaudiowpatch, winrt...");
             int pipRc = RunProcess(py, "-m pip install --upgrade psutil pillow numpy pyvirtualcam pyaudiowpatch winrt-runtime winrt-Windows.Foundation winrt-Windows.Media.Control winrt-Windows.Storage.Streams", 180000);
             Log(pipRc == 0 ? "  [OK] Dependencies installed." : "  [WARN] pip exited with code " + pipRc);
 
             // 3. Firewall rules
-            SetStatus("[3/5] Opening Windows Firewall ports 8780 & 8781...");
-            Log("[3/5] Configuring Windows Firewall (TCP 8780 & 8781)...");
+            SetStatus("[3/6] Opening Windows Firewall ports 8780 & 8781...");
+            Log("[3/6] Configuring Windows Firewall (TCP 8780 & 8781)...");
             RunProcess("netsh.exe", "advfirewall firewall delete rule name=\"VeloHUD HTTP (8780)\"", 6000);
             RunProcess("netsh.exe", "advfirewall firewall delete rule name=\"VeloHUD HTTPS (8781)\"", 6000);
             RunProcess("netsh.exe", "advfirewall firewall delete rule name=\"MSI Dashboard HTTP (8780)\"", 6000);
@@ -272,16 +285,27 @@ namespace VeloHudInstaller
             Log("  [OK] Firewall rules configured.");
 
             // 4. Compile native helpers if missing
-            SetStatus("[4/5] Verifying native helpers (VeloHUD.exe, osd_host.exe, tray_host.exe)...");
+            SetStatus("[4/6] Verifying native helpers (VeloHUD.exe, osd_host.exe, tray_host.exe)...");
             EnsureNativeHelpers();
 
-            // 5. Optional Auto-Start & Launch
+            // 5. Optional Dedicated VeloHUD Speaker (VB-CABLE)
+            if (wantVirtualSpeaker)
+            {
+                SetStatus("[5/6] Setting up dedicated VeloHUD Speaker (VB-CABLE)...");
+                SetupVirtualSpeaker(py);
+            }
+            else
+            {
+                Log("[5/6] Skipped VeloHUD Speaker virtual driver.");
+            }
+
+            // 6. Optional Auto-Start & Launch
             string pyw = FindPythonExe("pythonw.exe") ?? py;
             string serverPy = Path.Combine(_rootDir, "app", "server.py");
             if (wantAuto)
             {
-                SetStatus("[5/5] Registering Windows Auto-Start task...");
-                Log("[5/5] Registering Scheduled Task 'VeloHUDAutoStart' (Run Highest)...");
+                SetStatus("[6/6] Registering Windows Auto-Start task...");
+                Log("[6/6] Registering Scheduled Task 'VeloHUDAutoStart' (Run Highest)...");
                 string psCmd =
                     "$action = New-ScheduledTaskAction -Execute '" + pyw.Replace("'", "''") + "' -Argument '\"" + serverPy.Replace("'", "''") + "\"' -WorkingDirectory '" + _rootDir.Replace("'", "''") + "'; " +
                     "$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; " +
@@ -327,6 +351,73 @@ namespace VeloHudInstaller
             return true;
         }
 
+        private void SetupVirtualSpeaker(string py)
+        {
+            Log("[5/6] Checking VB-CABLE virtual audio driver...");
+            int hasRc = RunProcess("powershell.exe",
+                "-NoProfile -Command \"if (Get-PnpDevice -Class AudioEndpoint -Status OK -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'VB-Audio|CABLE Input|VeloHUD' }) { exit 0 } else { exit 1 }\"",
+                15000);
+
+            if (hasRc == 0)
+            {
+                Log("  [OK] VB-CABLE is already installed.");
+            }
+            else
+            {
+                string workDir = Path.Combine(Path.GetTempPath(), "velohud_vbcable");
+                string zipPath = Path.Combine(workDir, "vbcable.zip");
+                string pkgDir = Path.Combine(workDir, "pkg");
+                try
+                {
+                    if (Directory.Exists(workDir)) Directory.Delete(workDir, true);
+                    Directory.CreateDirectory(workDir);
+
+                    Log("  [DL] Downloading VB-CABLE Driver Pack...");
+                    int dlRc = RunProcess("powershell.exe",
+                        "-NoProfile -Command \"Invoke-WebRequest -Uri 'https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip' -OutFile '" + zipPath.Replace("'", "''") + "' -UseBasicParsing\"",
+                        60000);
+                    if (dlRc != 0 || !File.Exists(zipPath))
+                    {
+                        Log("  [WARN] Failed to download VB-CABLE (you can run scripts\\install_virtual_speaker.bat later).");
+                        return;
+                    }
+
+                    RunProcess("powershell.exe",
+                        "-NoProfile -Command \"Expand-Archive -Path '" + zipPath.Replace("'", "''") + "' -DestinationPath '" + pkgDir.Replace("'", "''") + "' -Force\"",
+                        30000);
+
+                    string setupExe = Path.Combine(pkgDir, "VBCABLE_Setup_x64.exe");
+                    if (!File.Exists(setupExe)) setupExe = Path.Combine(pkgDir, "VBCABLE_Setup.exe");
+                    if (!File.Exists(setupExe))
+                    {
+                        Log("  [WARN] VB-CABLE installer not found inside archive.");
+                        return;
+                    }
+
+                    Log("  [INSTALL] Installing VB-CABLE silently...");
+                    RunProcess(setupExe, "-i -h", 60000);
+                    Thread.Sleep(3000);
+                    Log("  [OK] VB-CABLE driver installed.");
+                }
+                catch (Exception ex)
+                {
+                    Log("  [WARN] VB-CABLE setup error: " + ex.Message);
+                    return;
+                }
+                finally
+                {
+                    try { if (Directory.Exists(workDir)) Directory.Delete(workDir, true); } catch { }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(py))
+            {
+                Log("  [RENAME] Setting playback endpoint name to 'VeloHUD Speaker'...");
+                int rnRc = RunProcess(py, "-c \"from app.hardware import LaptopControlController; LaptopControlController.rename_virtual_speaker('VeloHUD Speaker')\"", 15000, _rootDir);
+                Log(rnRc == 0 ? "  [OK] VeloHUD Speaker endpoint configured." : "  [WARN] Endpoint rename returned code " + rnRc);
+            }
+        }
+
         private void EnsureNativeHelpers()
         {
             string csc = @"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe";
@@ -338,24 +429,24 @@ namespace VeloHudInstaller
             string osdCs = Path.Combine(_rootDir, "osd", "osd_host.cs");
             if (!File.Exists(osdExe) && File.Exists(osdCs) && File.Exists(csc))
             {
-                Log("[4/5] Compiling osd\\osd_host.exe...");
+                Log("[4/6] Compiling osd\\osd_host.exe...");
                 RunProcess(csc, "/nologo /target:winexe /optimize+ \"/out:" + osdExe + "\" \"/r:" + wpf + "\\PresentationCore.dll\" \"/r:" + wpf + "\\PresentationFramework.dll\" \"/r:" + wpf + "\\WindowsBase.dll\" /r:System.Xaml.dll \"" + osdCs + "\"", 20000);
             }
             string trayExe = Path.Combine(_rootDir, "osd", "tray_host.exe");
             string trayCs = Path.Combine(_rootDir, "osd", "tray_host.cs");
             if (!File.Exists(trayExe) && File.Exists(trayCs) && File.Exists(csc))
             {
-                Log("[4/5] Compiling osd\\tray_host.exe...");
+                Log("[4/6] Compiling osd\\tray_host.exe...");
                 RunProcess(csc, "/nologo /target:winexe /optimize+ \"/out:" + trayExe + "\" /r:System.Windows.Forms.dll /r:System.Drawing.dll \"" + trayCs + "\"", 20000);
             }
             string launchExe = Path.Combine(_rootDir, "VeloHUD.exe");
             string launchCs = Path.Combine(_rootDir, "osd", "launcher.cs");
             if (!File.Exists(launchExe) && File.Exists(launchCs) && File.Exists(csc))
             {
-                Log("[4/5] Compiling VeloHUD.exe...");
+                Log("[4/6] Compiling VeloHUD.exe...");
                 RunProcess(csc, "/nologo /target:winexe /optimize+ \"/out:" + launchExe + "\"" + icoFlag + " /r:System.Windows.Forms.dll \"" + launchCs + "\"", 20000);
             }
-            Log("[4/5] Native helpers ready.");
+            Log("[4/6] Native helpers ready.");
         }
 
         private static string FindPythonExe(string exeName)
@@ -390,7 +481,7 @@ namespace VeloHudInstaller
             return null;
         }
 
-        private static int RunProcess(string exe, string args, int timeoutMs)
+        private static int RunProcess(string exe, string args, int timeoutMs, string workDir = null)
         {
             try
             {
@@ -399,6 +490,7 @@ namespace VeloHudInstaller
                     CreateNoWindow = true,
                     UseShellExecute = false
                 };
+                if (!string.IsNullOrEmpty(workDir)) psi.WorkingDirectory = workDir;
                 using (Process p = Process.Start(psi))
                 {
                     if (p == null) return -1;

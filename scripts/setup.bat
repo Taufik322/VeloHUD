@@ -17,7 +17,7 @@ echo   VeloHUD - First-Time PC Setup
 echo ============================================================
 echo.
 
-echo [1/5] Checking Python 3...
+echo [1/6] Checking Python 3...
 where python >nul 2>&1
 if %errorlevel% neq 0 (
     echo   [!] Python 3 not found. Installing via winget...
@@ -35,7 +35,7 @@ if %errorlevel% neq 0 (
 for /f "delims=" %%v in ('python --version 2^>^&1') do echo   [OK] Found %%v.
 
 echo.
-echo [2/5] Installing Python dependencies (psutil, pillow, numpy, pyvirtualcam)...
+echo [2/6] Installing Python dependencies (psutil, pillow, numpy, pyvirtualcam)...
 python -m pip install --upgrade psutil pillow numpy pyvirtualcam pyaudiowpatch winrt-runtime winrt-Windows.Foundation winrt-Windows.Media.Control winrt-Windows.Storage.Streams
 if %errorlevel% neq 0 (
     echo   [WARN] pip reported warnings. Verify your internet connection.
@@ -44,7 +44,7 @@ if %errorlevel% neq 0 (
 )
 
 echo.
-echo [3/5] Opening Windows Firewall ports 8780 (HTTP) ^& 8781 (HTTPS)...
+echo [3/6] Opening Windows Firewall ports 8780 (HTTP) ^& 8781 (HTTPS)...
 netsh advfirewall firewall delete rule name="MSI Dashboard HTTP (8780)" >nul 2>&1
 netsh advfirewall firewall delete rule name="MSI Dashboard HTTPS (8781)" >nul 2>&1
 netsh advfirewall firewall delete rule name="VeloHUD HTTP (8780)" >nul 2>&1
@@ -54,7 +54,7 @@ netsh advfirewall firewall add rule name="VeloHUD HTTPS (8781)" dir=in action=al
 echo   [OK] Firewall rules added for ports 8780 ^& 8781.
 
 echo.
-echo [4/5] Checking OpenSSL ^& Native OSD Host...
+echo [4/6] Checking OpenSSL ^& Native OSD Host...
 set "HAS_OPENSSL=0"
 where openssl >nul 2>&1 && set "HAS_OPENSSL=1"
 if exist "C:\xampp\apache\bin\openssl.exe" set "HAS_OPENSSL=1"
@@ -128,7 +128,40 @@ if not exist "%ROOT%\Uninstall.exe" (
 )
 
 echo.
-echo [5/5] Starting VeloHUD Server...
+echo [5/6] Setting up Dedicated "VeloHUD Speaker" (VB-CABLE)...
+set "HAS_VBCABLE=0"
+powershell -NoProfile -Command "if (Get-PnpDevice -Class AudioEndpoint -Status OK -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'VB-Audio|CABLE Input|VeloHUD' }) { exit 0 } else { exit 1 }"
+if %errorlevel% equ 0 set "HAS_VBCABLE=1"
+if "%HAS_VBCABLE%"=="1" (
+    echo   [OK] VB-CABLE is already installed.
+) else (
+    set "VBWORK=%TEMP%\velohud_vbcable"
+    if exist "!VBWORK!" rmdir /s /q "!VBWORK!" >nul 2>&1
+    mkdir "!VBWORK!"
+    echo   [DL] Downloading official VB-CABLE Driver Pack...
+    powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip' -OutFile '!VBWORK!\vbcable.zip' -UseBasicParsing"
+    if exist "!VBWORK!\vbcable.zip" (
+        powershell -NoProfile -Command "Expand-Archive -Path '!VBWORK!\vbcable.zip' -DestinationPath '!VBWORK!\pkg' -Force"
+        if exist "!VBWORK!\pkg\VBCABLE_Setup_x64.exe" (
+            "!VBWORK!\pkg\VBCABLE_Setup_x64.exe" -i -h
+            timeout /t 3 /nobreak >nul
+            echo   [OK] VB-CABLE driver installed.
+        ) else if exist "!VBWORK!\pkg\VBCABLE_Setup.exe" (
+            "!VBWORK!\pkg\VBCABLE_Setup.exe" -i -h
+            timeout /t 3 /nobreak >nul
+            echo   [OK] VB-CABLE driver installed.
+        ) else (
+            echo   [WARN] VB-CABLE installer not found in archive.
+        )
+    ) else (
+        echo   [WARN] Failed to download VB-CABLE. Run scripts\install_virtual_speaker.bat later.
+    )
+    rmdir /s /q "!VBWORK!" >nul 2>&1
+)
+python -c "from app.hardware import LaptopControlController; ok, msg = LaptopControlController.rename_virtual_speaker('VeloHUD Speaker'); print('  [OK]' if ok else '  [WARN]', msg)"
+
+echo.
+echo [6/6] Starting VeloHUD Server...
 powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'python%' AND CommandLine like '%server.py%'\" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
 timeout /t 1 /nobreak >nul
 start "" /b pythonw "%ROOT%\app\server.py"
