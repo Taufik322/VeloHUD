@@ -703,6 +703,60 @@ class LaptopControlController:
         return ""
 
     @staticmethod
+    def rename_virtual_speaker(new_name: str = "VeloHUD Speaker") -> tuple[bool, str]:
+        """Rename the VB-CABLE playback endpoint via official Windows CoreAudio IPropertyStore (requires Admin)."""
+        class _GUID(ctypes.Structure):
+            _fields_ = [("Data1", ctypes.c_uint32), ("Data2", ctypes.c_uint16), ("Data3", ctypes.c_uint16), ("Data4", ctypes.c_ubyte * 8)]
+            @classmethod
+            def from_str(cls, s: str):
+                u = uuid.UUID(s)
+                return cls(u.time_low, u.time_mid, u.time_hi_version, (ctypes.c_ubyte * 8)(*u.bytes[8:]))
+        class _PKEY(ctypes.Structure):
+            _fields_ = [("fmtid", _GUID), ("pid", ctypes.c_uint32)]
+        class _PVAR(ctypes.Structure):
+            _fields_ = [("vt", ctypes.c_uint16), ("r1", ctypes.c_uint16), ("r2", ctypes.c_uint16), ("r3", ctypes.c_uint16), ("val", ctypes.c_wchar_p), ("pad", ctypes.c_void_p)]
+        def vt(ptr, idx: int):
+            return ctypes.cast(ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p))[idx]
+        try:
+            ole32 = ctypes.windll.ole32
+            ole32.CoInitialize(None)
+            clsid = _GUID.from_str("{BCDE0395-E52F-467C-8E3D-C4579291692E}")
+            iid_enum = _GUID.from_str("{A95664D2-9614-4F35-A746-DE8DB63617E6}")
+            ep = ctypes.c_void_p()
+            if ole32.CoCreateInstance(ctypes.byref(clsid), None, 23, ctypes.byref(iid_enum), ctypes.byref(ep)) != 0:
+                return False, "IMMDeviceEnumerator init failed"
+            coll = ctypes.c_void_p()
+            if ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vt(ep, 3))(ep, 0, 1, ctypes.byref(coll)) != 0:
+                return False, "EnumAudioEndpoints failed"
+            cnt = ctypes.c_uint32(0)
+            ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(vt(coll, 3))(coll, ctypes.byref(cnt))
+            Item = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vt(coll, 4))
+            pk_fn = _PKEY(_GUID.from_str("{A45C254E-DF1C-4EFD-8020-67D146A850E0}"), 14)
+            pk_desc = _PKEY(_GUID.from_str("{A45C254E-DF1C-4EFD-8020-67D146A850E0}"), 2)
+            for i in range(cnt.value):
+                d = ctypes.c_void_p()
+                if Item(coll, i, ctypes.byref(d)) != 0 or not d.value:
+                    continue
+                ps = ctypes.c_void_p()
+                # STGM_READWRITE = 2
+                hr = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vt(d, 4))(d, 2, ctypes.byref(ps))
+                if hr != 0 or not ps.value:
+                    continue
+                pv = _PVAR()
+                if ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_PKEY), ctypes.POINTER(_PVAR))(vt(ps, 5))(ps, ctypes.byref(pk_fn), ctypes.byref(pv)) == 0 and pv.vt == 31 and pv.val:
+                    low = pv.val.lower()
+                    if any(k in low for k in ("vb-audio", "cable input", "velohud")):
+                        nv = _PVAR(31, 0, 0, 0, new_name, None)
+                        hr2 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_PKEY), ctypes.POINTER(_PVAR))(vt(ps, 6))(ps, ctypes.byref(pk_desc), ctypes.byref(nv))
+                        ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(vt(ps, 7))(ps)
+                        if hr2 == 0:
+                            return True, f"Renamed '{pv.val}' -> '{new_name}'"
+                        return False, f"SetValue failed (hr={hex(hr2 & 0xFFFFFFFF)})"
+            return False, "VB-CABLE render endpoint not found"
+        except Exception as exc:
+            return False, str(exc)
+
+    @staticmethod
     def set_audio_output(device_id: str, emit_osd: bool = True) -> bool:
         if not device_id:
             return False
