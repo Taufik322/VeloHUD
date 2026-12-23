@@ -204,19 +204,23 @@ class AudioLoopbackBroadcaster:
         if q is None:
             return
         restore_id = ""
+        became_empty = False
         with self._lock:
             self._clients.discard(q)
             if not self._clients:
+                became_empty = True
                 self._stop_ev.set()
                 if self._prev_output_id:
                     restore_id = self._prev_output_id
                     self._prev_output_id = ""
-        if restore_id:
+        if became_empty:
             try:
                 from app.hardware import LaptopControlController
                 virt_id = LaptopControlController.find_virtual_speaker_id()
-                if LaptopControlController.get_default_audio_output_id() == virt_id:
-                    LaptopControlController.set_audio_output(restore_id, emit_osd=True)
+                if virt_id and LaptopControlController.get_default_audio_output_id() == virt_id:
+                    target_id = restore_id or LaptopControlController.find_fallback_hardware_speaker_id()
+                    if target_id and target_id != virt_id:
+                        LaptopControlController.set_audio_output(target_id, emit_osd=True)
             except Exception:
                 pass
 

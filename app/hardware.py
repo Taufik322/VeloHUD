@@ -466,6 +466,8 @@ class LaptopControlController:
         self._muted = False
         self._mic_muted = False
         self._night_light = False
+        self._virt_spk_present = False
+        self._virt_spk_active = False
         self._brightness = 50
         self._monitors_brightness: list[int] = []
         self._kbd_bl = 1
@@ -703,6 +705,27 @@ class LaptopControlController:
         return ""
 
     @staticmethod
+    def find_fallback_hardware_speaker_id() -> str:
+        for d in LaptopControlController.list_audio_outputs():
+            if not d.get("is_virtual") and d.get("id"):
+                return str(d.get("id") or "")
+        return ""
+
+    def refresh_virtual_speaker_state(self) -> tuple[bool, bool]:
+        outs = self.list_audio_outputs()
+        present = False
+        active = False
+        for d in outs:
+            if d.get("is_virtual"):
+                present = True
+                if d.get("active"):
+                    active = True
+        with self._lock:
+            self._virt_spk_present = present
+            self._virt_spk_active = active
+        return present, active
+
+    @staticmethod
     def rename_virtual_speaker(new_name: str = "VeloHUD Speaker") -> tuple[bool, str]:
         """Rename the VB-CABLE playback endpoint via official Windows CoreAudio IPropertyStore (requires Admin)."""
         class _GUID(ctypes.Structure):
@@ -781,13 +804,18 @@ class LaptopControlController:
             for role in (0, 1, 2):
                 if SetDef(pc_ptr, device_id, role) == 0:
                     ok = True
-            if ok and emit_osd:
-                dev_name = "Audio Output"
-                for d in LaptopControlController.list_audio_outputs():
-                    if d.get("id") == device_id:
-                        dev_name = d.get("name") or dev_name
-                        break
-                OSD.show("output", dev_name)
+            if ok:
+                try:
+                    LAPTOP_CTRL.refresh_virtual_speaker_state()
+                except Exception:
+                    pass
+                if emit_osd:
+                    dev_name = "Audio Output"
+                    for d in LaptopControlController.list_audio_outputs():
+                        if d.get("id") == device_id:
+                            dev_name = d.get("name") or dev_name
+                            break
+                    OSD.show("output", dev_name)
             return ok
         except Exception:
             return False
@@ -947,12 +975,13 @@ class LaptopControlController:
             if nl is not None:
                 with self._lock:
                     self._night_light = nl
+            self.refresh_virtual_speaker_state()
             if time.time() >= self._bright_lock_until:
                 br = self._read_brightness()
                 if br is not None:
                     with self._lock:
                         self._brightness = br
-            time.sleep(2.5 if is_metrics_active(12.0) else 8.0)
+            time.sleep(1.2 if is_metrics_active(12.0) else 8.0)
 
     def snapshot(self) -> dict:
         with self._lock:
@@ -961,6 +990,8 @@ class LaptopControlController:
                 "muted": self._muted,
                 "mic_muted": self._mic_muted,
                 "night_light": self._night_light,
+                "virtual_speaker_present": self._virt_spk_present,
+                "virtual_speaker_active": self._virt_spk_active,
                 "brightness": self._brightness,
                 "monitors_brightness": list(self._monitors_brightness),
                 "kbd_bl": self._kbd_bl,
