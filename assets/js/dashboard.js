@@ -519,15 +519,15 @@ let spkrPendingRestore = false;
 let spkrSyncGraceUntil = 0;
 
 function syncVirtualSpeakerFromWindows(winVirtActive) {
+  if (_IS_PREVIEW) return;
   if (Date.now() < spkrSyncGraceUntil) return;
   if (winVirtActive) {
     // Windows was switched directly to VeloHUD Speaker -> sync phone button & try auto-start
     if (!spkrActive && !spkrPendingRestore) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
-      // Try starting; if browser requires a user gesture (iOS Safari), show 1-tap resume pill
       try {
-        togglePhoneSpeaker(true);
+        togglePhoneSpeaker(true, true);
         if (spkrCtx && spkrCtx.state === "suspended") {
           spkrPendingRestore = true;
           _setSpkrUi(true, "TAP");
@@ -542,9 +542,9 @@ function syncVirtualSpeakerFromWindows(winVirtActive) {
       }
     }
   } else {
-    // Windows was switched away from VeloHUD Speaker -> turn phone SPKR off cleanly
+    // Windows was switched away from VeloHUD Speaker -> turn phone SPKR off cleanly (don't echo back to Windows)
     if (spkrActive || spkrPendingRestore) {
-      stopPhoneSpeaker(true);
+      stopPhoneSpeaker(true, false);
     }
   }
 }
@@ -568,11 +568,14 @@ function _onFirstGestureRestore(ev) {
   togglePhoneSpeaker(true);
 }
 
-function stopPhoneSpeaker(clearPref = true) {
+function stopPhoneSpeaker(clearPref = true, syncWindows = true) {
   spkrSyncGraceUntil = Date.now() + 3500;
   _clearRestoreListeners();
   spkrActive = false;
   if (clearPref) _savePref(_SPKR_PREF_KEY, "0");
+  if (clearPref && syncWindows && !_IS_PREVIEW) {
+    sendControl("virtual_speaker", false);
+  }
   clearTimeout(spkrReconTimer);
   spkrReconTimer = null;
   if (spkrWs) {
@@ -681,12 +684,16 @@ function _unlockIosAudioSession() {
   } catch {}
 }
 
-function togglePhoneSpeaker(fromRestore = false) {
+function togglePhoneSpeaker(fromRestore = false, fromWinSync = false) {
+  if (_IS_PREVIEW) return;
   if (spkrActive && !fromRestore) {
-    stopPhoneSpeaker(true);
+    stopPhoneSpeaker(true, true);
     return;
   }
   spkrSyncGraceUntil = Date.now() + 3500;
+  if (!fromWinSync) {
+    sendControl("virtual_speaker", true);
+  }
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) {
     _setSpkrUi(false, "N/A");
@@ -1199,9 +1206,9 @@ async function setAudioOutput(id, isVirtual = false) {
   if (picker) picker.dataset.sig = "";
   // Sync phone speaker immediately on the user's tap gesture (works seamlessly on iOS Safari!)
   if (isVirtual) {
-    if (!spkrActive) togglePhoneSpeaker(true);
+    if (!spkrActive) togglePhoneSpeaker(true, true);
   } else {
-    if (spkrActive || spkrPendingRestore) stopPhoneSpeaker(true);
+    if (spkrActive || spkrPendingRestore) stopPhoneSpeaker(true, false);
   }
   spkrSyncGraceUntil = Date.now() + 3500;
   try {

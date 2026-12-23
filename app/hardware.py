@@ -468,6 +468,7 @@ class LaptopControlController:
         self._night_light = False
         self._virt_spk_present = False
         self._virt_spk_active = False
+        self._prev_hw_output_id = ""
         self._brightness = 50
         self._monitors_brightness: list[int] = []
         self._kbd_bl = 1
@@ -1152,6 +1153,30 @@ class LaptopControlController:
             return True, self.snapshot()
         return False, self.snapshot()
 
+    def set_virtual_speaker(self, enabled: bool) -> tuple[bool, dict]:
+        virt_id = self.find_virtual_speaker_id()
+        if not virt_id:
+            return False, self.snapshot()
+        cur_id = self.get_default_audio_output_id()
+        if enabled:
+            if cur_id and cur_id != virt_id:
+                with self._lock:
+                    self._prev_hw_output_id = cur_id
+                self.set_audio_output(virt_id, emit_osd=True)
+            else:
+                self.refresh_virtual_speaker_state()
+        else:
+            if cur_id == virt_id:
+                with self._lock:
+                    prev_id = self._prev_hw_output_id
+                    self._prev_hw_output_id = ""
+                target_id = prev_id or self.find_fallback_hardware_speaker_id()
+                if target_id and target_id != virt_id:
+                    self.set_audio_output(target_id, emit_osd=True)
+            else:
+                self.refresh_virtual_speaker_state()
+        return True, self.snapshot()
+
     def dispatch(self, payload: dict) -> tuple[bool, dict]:
         ctype = str(payload.get("type") or "").lower()
         if ctype == "volume":
@@ -1164,6 +1189,8 @@ class LaptopControlController:
             return self.set_night_light(payload.get("value", "toggle"))
         if ctype == "project":
             return self.set_project_mode(str(payload.get("action") or payload.get("value") or ""))
+        if ctype == "virtual_speaker":
+            return self.set_virtual_speaker(bool(payload.get("value")))
         if ctype == "brightness":
             return self.set_brightness(payload.get("value", 50), payload.get("monitor", -1))
         if ctype == "kbd_bl":

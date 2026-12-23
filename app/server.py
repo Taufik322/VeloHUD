@@ -222,8 +222,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.flush()
                 return
             while True:
+                # Detect client close / WS close frame immediately so zombie clients never pile up
                 try:
-                    chunk = q.get(timeout=2.0)
+                    import select as _sel
+                    rlist, _, _ = _sel.select([self.connection], [], [], 0)
+                    if rlist:
+                        peek = self.connection.recv(64)
+                        if not peek or (peek[0] & 0x0F) == 0x8:
+                            break
+                except Exception:
+                    break
+                try:
+                    chunk = q.get(timeout=1.0)
                     self.wfile.write(self._ws_frame(0x2, chunk))
                     self.wfile.flush()
                 except queue.Empty:
