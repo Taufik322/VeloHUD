@@ -339,6 +339,7 @@ function renderControls(c) {
   const vf = $("ctrlVolFill");
   if (vf) vf.style.setProperty("--pct", (curMuted ? 0 : curVolVal) + "%");
   setCls("ctrlVolFill", curMuted ? "cc5-pillar-fill is-muted" : "cc5-pillar-fill");
+  if (typeof syncPhoneSpeakerVolume === "function") syncPhoneSpeakerVolume();
 
   if (Array.isArray(c.monitors_brightness)) {
     renderBrightMonBar(c.monitors_brightness);
@@ -407,6 +408,7 @@ function onVolSlide(v) {
   setTxt("ctrlVolBig", t);
   const vf = $("ctrlVolFill");
   if (vf) vf.style.setProperty("--pct", (curMuted ? 0 : curVolVal) + "%");
+  if (typeof syncPhoneSpeakerVolume === "function") syncPhoneSpeakerVolume();
 }
 function setVolume(v) {
   const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
@@ -447,6 +449,15 @@ let spkrEqCfg = { enabled: true, gain: 0, bands: [0, 0, 0, 0, 0, 0, 0] };
 const _SPKR_EQ_FREQS = [60, 150, 400, 1000, 2400, 6000, 12000];
 const _SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
+function syncPhoneSpeakerVolume() {
+  if (!spkrCtx || !spkrGainNode) return;
+  const now = spkrCtx.currentTime;
+  const on = spkrEqCfg.enabled !== false;
+  const eqGain = on ? Math.pow(10, (Number(spkrEqCfg.gain) || 0) / 20) : 1.0;
+  const volFactor = curMuted ? 0 : Math.pow(Math.max(0, Math.min(100, curVolVal)) / 100, 1.5);
+  spkrGainNode.gain.setTargetAtTime(eqGain * volFactor, now, 0.015);
+}
+
 function applySpeakerEq(eqCfg) {
   if (eqCfg && typeof eqCfg === "object") {
     spkrEqCfg = {
@@ -460,8 +471,7 @@ function applySpeakerEq(eqCfg) {
   if (!spkrCtx || !spkrGainNode) return;
   const now = spkrCtx.currentTime;
   const on = spkrEqCfg.enabled !== false;
-  const linearGain = on ? Math.pow(10, spkrEqCfg.gain / 20) : 1.0;
-  spkrGainNode.gain.setTargetAtTime(linearGain, now, 0.02);
+  syncPhoneSpeakerVolume();
   for (let i = 0; i < spkrEqFilters.length; i++) {
     const db = on ? (spkrEqCfg.bands[i] || 0) : 0;
     spkrEqFilters[i].gain.setTargetAtTime(db, now, 0.02);
