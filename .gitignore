@@ -21,6 +21,11 @@ assets/uploads/
 
 # Compiled binaries & third-party hardware monitor binaries
 *.exe
+!Setup.exe
+!VeloHUD.exe
+!Uninstall.exe
+!osd/osd_host.exe
+!osd/tray_host.exe
 *.dll
 *.pdb
 osd/lhm/rel/
