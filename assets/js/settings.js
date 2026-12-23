@@ -324,6 +324,7 @@ function buildSettingsPayload() {
     card_inner_order,
     card_inner_layout,
     shortcuts,
+    speaker_eq,
     ...styles,
     ...flags,
     ...nums,
@@ -1957,6 +1958,16 @@ async function load() {
   if (cfg.card_inner_order && typeof cfg.card_inner_order === "object") card_inner_order = cfg.card_inner_order;
   if (cfg.card_inner_layout && typeof cfg.card_inner_layout === "object") card_inner_layout = cfg.card_inner_layout;
   if (Array.isArray(cfg.shortcuts)) shortcuts = cfg.shortcuts;
+  if (cfg.speaker_eq && typeof cfg.speaker_eq === "object") {
+    speaker_eq = {
+      enabled: cfg.speaker_eq.enabled !== false,
+      preset: String(cfg.speaker_eq.preset || "flat"),
+      gain: Number(cfg.speaker_eq.gain) || 0,
+      bands: Array.isArray(cfg.speaker_eq.bands) && cfg.speaker_eq.bands.length === 7
+        ? cfg.speaker_eq.bands.map(v => Math.max(-12, Math.min(12, Number(v) || 0)))
+        : [0, 0, 0, 0, 0, 0, 0],
+    };
+  }
 
   for (const k of Object.keys(styles)) { if (cfg[k]) styles[k] = cfg[k]; }
   if (!UI_TEMPLATES[styles.ui_template]) styles.ui_template = "pure";
@@ -1972,6 +1983,7 @@ async function load() {
 
   syncRateSeg();
   renderOsdStyleGrid();
+  renderSpeakerEq();
   fitLivePhone();
   renderAll();
   renderShortcutEditor();
@@ -2031,6 +2043,117 @@ async function resetAll() {
   applyPreset("all");
 }
 
+/* === PHONE SPEAKER 7-BAND EQUALIZER === */
+const EQ_FREQS = ["60Hz", "150Hz", "400Hz", "1kHz", "2.4kHz", "6kHz", "12kHz"];
+const EQ_PRESETS = {
+  flat:   { label: "Flat",       gain: 0, bands: [0, 0, 0, 0, 0, 0, 0] },
+  bass:   { label: "Bass Boost", gain: 1, bands: [6, 5, 2, 0, 0, 1, 2] },
+  vocal:  { label: "Vocal",      gain: 1, bands: [-2, -1, 2, 4, 4, 2, 0] },
+  cinema: { label: "Cinema",     gain: 2, bands: [5, 3, 0, 1, 2, 3, 4] },
+  gaming: { label: "Gaming",     gain: 2, bands: [3, 2, -1, 1, 4, 5, 3] },
+  crisp:  { label: "Crisp",      gain: 0, bands: [1, 0, 0, 1, 3, 5, 6] },
+  night:  { label: "Late Night", gain: -1, bands: [-4, -2, 1, 3, 2, 0, -2] },
+};
+let speaker_eq = { enabled: true, preset: "flat", gain: 0, bands: [0, 0, 0, 0, 0, 0, 0] };
+let _eqSaveTimer = null;
+
+function _fmtDb(v) {
+  const n = Math.round(Number(v) * 10) / 10;
+  return (n > 0 ? "+" : "") + n + " dB";
+}
+
+function _scheduleEqSave() {
+  clearTimeout(_eqSaveTimer);
+  _eqSaveTimer = setTimeout(() => save(), 180);
+}
+
+function renderSpeakerEq() {
+  const chk = document.getElementById("eqEnabledChk");
+  const board = document.getElementById("eqBoard");
+  if (chk) chk.checked = speaker_eq.enabled !== false;
+  if (board) board.classList.toggle("disabled", speaker_eq.enabled === false);
+
+  const pBar = document.getElementById("eqPresetBar");
+  if (pBar) {
+    const pills = Object.entries(EQ_PRESETS).map(([k, p]) =>
+      `<button type="button" class="eq-preset-btn ${speaker_eq.preset === k ? "active" : ""}" onclick="setEqPreset('${k}')">${p.label}</button>`
+    );
+    if (speaker_eq.preset === "custom") {
+      pills.push(`<button type="button" class="eq-preset-btn active" disabled>Custom</button>`);
+    }
+    pBar.innerHTML = pills.join("");
+  }
+
+  const gEl = document.getElementById("eqGainRange");
+  const gVal = document.getElementById("eqGainVal");
+  if (gEl) gEl.value = String(speaker_eq.gain || 0);
+  if (gVal) {
+    gVal.textContent = _fmtDb(speaker_eq.gain || 0);
+    gVal.className = "eq-db" + (speaker_eq.gain > 0 ? " pos" : speaker_eq.gain < 0 ? " neg" : "");
+  }
+
+  const grid = document.getElementById("eqBandsGrid");
+  if (grid) {
+    grid.innerHTML = EQ_FREQS.map((lbl, i) => {
+      const v = Number(speaker_eq.bands[i]) || 0;
+      const cls = v > 0 ? " pos" : v < 0 ? " neg" : "";
+      return `<div class="eq-col">
+        <span class="eq-db${cls}" id="eqBandVal${i}">${_fmtDb(v)}</span>
+        <div class="eq-slider-wrap">
+          <input type="range" class="eq-vslider" min="-12" max="12" step="0.5" value="${v}" oninput="onEqBandInput(${i}, this.value)" />
+        </div>
+        <span class="eq-freq">${lbl}</span>
+      </div>`;
+    }).join("");
+  }
+}
+
+function toggleEqEnabled(on) {
+  speaker_eq.enabled = !!on;
+  renderSpeakerEq();
+  save();
+}
+
+function setEqPreset(key) {
+  const p = EQ_PRESETS[key];
+  if (!p) return;
+  speaker_eq.preset = key;
+  speaker_eq.gain = p.gain;
+  speaker_eq.bands = p.bands.slice();
+  renderSpeakerEq();
+  save();
+}
+
+function resetSpeakerEq() {
+  setEqPreset("flat");
+}
+
+function onEqGainInput(val) {
+  const n = Math.max(-6, Math.min(12, Number(val) || 0));
+  speaker_eq.gain = n;
+  speaker_eq.preset = "custom";
+  const gVal = document.getElementById("eqGainVal");
+  if (gVal) {
+    gVal.textContent = _fmtDb(n);
+    gVal.className = "eq-db" + (n > 0 ? " pos" : n < 0 ? " neg" : "");
+  }
+  _scheduleEqSave();
+}
+
+function onEqBandInput(idx, val) {
+  const n = Math.max(-12, Math.min(12, Number(val) || 0));
+  speaker_eq.bands[idx] = n;
+  speaker_eq.preset = "custom";
+  const lbl = document.getElementById("eqBandVal" + idx);
+  if (lbl) {
+    lbl.textContent = _fmtDb(n);
+    lbl.className = "eq-db" + (n > 0 ? " pos" : n < 0 ? " neg" : "");
+  }
+  const pBar = document.getElementById("eqPresetBar");
+  if (pBar) pBar.querySelectorAll(".eq-preset-btn").forEach(b => b.classList.remove("active"));
+  _scheduleEqSave();
+}
+
 async function pollHardwareState() {
   if (document.hidden) return;
   try {
@@ -2038,6 +2161,14 @@ async function pollHardwareState() {
     const d = await res.json();
     if (d.fan_mode) syncFanSeg(d.fan_mode);
     if (d.power_plan) syncPwrSeg(d.power_plan);
+    const eqRes = await fetch("/api/audio/stream_status?t=" + Date.now());
+    const eqSt = await eqRes.json();
+    const pill = document.getElementById("eqStreamBadge");
+    if (pill) {
+      const live = !!(eqSt && eqSt.active && eqSt.clients > 0);
+      pill.classList.toggle("live", live);
+      pill.textContent = live ? `Live (${eqSt.clients})` : "Standby";
+    }
   } catch (e) { }
 }
 

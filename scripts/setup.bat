@@ -36,7 +36,7 @@ for /f "delims=" %%v in ('python --version 2^>^&1') do echo   [OK] Found %%v.
 
 echo.
 echo [2/5] Installing Python dependencies (psutil, pillow, numpy, pyvirtualcam)...
-python -m pip install --upgrade psutil pillow numpy pyvirtualcam
+python -m pip install --upgrade psutil pillow numpy pyvirtualcam pyaudiowpatch winrt-runtime winrt-Windows.Foundation winrt-Windows.Media.Control winrt-Windows.Storage.Streams
 if %errorlevel% neq 0 (
     echo   [WARN] pip reported warnings. Verify your internet connection.
 ) else (

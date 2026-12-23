@@ -123,6 +123,12 @@ DEFAULT_SETTINGS = {
     "refresh_ms": 1000,
     "warn_temp": 72,
     "hot_temp": 85,
+    "speaker_eq": {
+        "enabled": True,
+        "preset": "flat",
+        "gain": 0,
+        "bands": [0, 0, 0, 0, 0, 0, 0],
+    },
     "shortcuts": [
         {"id": "chrome",   "name": "Chrome",       "target": "chrome.exe",             "icon": "auto", "color": "#00e5ff"},
         {"id": "explorer", "name": "Files",        "target": "explorer.exe",           "icon": "auto", "color": "#ffb300"},
